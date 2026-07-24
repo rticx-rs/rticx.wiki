@@ -23,7 +23,6 @@ This repository maintains the core framework and a set of reference distribution
 - [Architecture](Distributor-Guide-Architecture) — how the core, passes, and distributions fit together.
 - [Writing Compilation Passes](Distributor-Guide-Writing-Compilation-Passes) — implementing the `RticPass` trait.
 - [Writing Distributions](Distributor-Guide-Writing-Distributions) — implementing backends and exposing `#[rtic::app]`.
-- [Multibin and Multipac](Distributor-Guide-Multibin-Multipac) — building multi-binary and multi-PAC applications.
 
 ## Core concepts
 

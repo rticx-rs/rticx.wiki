@@ -13,7 +13,7 @@ The `#[rtic::app(...)]` attribute is placed on the module that contains your app
 mod my_app { ... }
 ```
 
-- `device = path` — path to the PAC (Peripheral Access Crate) for the target. On multicore systems, each core may use a different PAC; see `multipac` support in the Distributor Guide.
+- `device = path` — path to the PAC (Peripheral Access Crate) for the target.
 - `cores = N` — number of cores (default is `1`).
 - `peripherals = bool` — whether to take device peripherals automatically.
 - `dispatchers = [...]` — single-core list of interrupt dispatchers for software tasks.

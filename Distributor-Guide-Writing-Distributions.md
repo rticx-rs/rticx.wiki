@@ -162,7 +162,7 @@ A pass is considered optional if the core RTIC syntax (`#[app]`, `#[init]`, `#[i
 ## Single-core vs multicore
 
 - For single-core targets, implement only the core backend and ignore cross-core features.
-- For multicore targets, you need to handle core entry points, cross-core dispatch, and shared memory. See [Multibin and Multipac](Distributor-Guide-Multibin-Multipac) for multi-binary systems.
+- For multicore targets, you need to handle core entry points and cross-core dispatch.
 
 ## Validation and debugging
 
@@ -184,5 +184,4 @@ Study the existing reference distributions for concrete examples:
 
 ## Next steps
 
-- [Multibin and Multipac](Distributor-Guide-Multibin-Multipac) — multi-binary and multi-PAC support.
 - [Writing Compilation Passes](Distributor-Guide-Writing-Compilation-Passes) — if you need a new pass for your distribution.

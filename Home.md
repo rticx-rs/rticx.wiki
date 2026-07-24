@@ -19,7 +19,6 @@ If you want to port RTIC to new hardware or write a new compilation pass, start 
 - [Architecture](Distributor-Guide-Architecture)
 - [Writing Compilation Passes](Distributor-Guide-Writing-Compilation-Passes)
 - [Writing Distributions](Distributor-Guide-Writing-Distributions)
-- [Multibin and Multipac](Distributor-Guide-Multibin-Multipac)
 
 
 ## Publications

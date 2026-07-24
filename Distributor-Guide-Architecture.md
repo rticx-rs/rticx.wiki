@@ -58,7 +58,6 @@ To keep `rtic-core` target-agnostic, the actual hardware-specific code generatio
 | `default_task_priority()` | Fallback priority when omitted. |
 | `entry_attrs()` | Attributes injected onto entry points. |
 | `task_attrs()` | Attributes injected onto task interrupt handlers. |
-| `multibin_shared_macro_path()` | Path to the shared-memory macro when `multibin` is enabled. |
 
 ## Compilation passes
 
@@ -108,18 +107,15 @@ The pipeline order inside `build_rtic_macro` is:
 7. Run post-core passes in insertion order.
 8. If `debug_expand` is enabled, write the expansion to `examples/{binary_name}_expanded.rs`.
 
-## Multicore model
+## Multicore model (WIP...)
 
-RTIC applications can target multiple cores. The core compilation pass generates per-core entry points, interrupt handlers, and shared resource proxies. The backend decides:
+RTIC applications can target multiple homogeneous cores (single binary). The core compilation pass generates per-core entry points, interrupt handlers, and shared resource proxies. The backend decides:
 
 - How each core is started (e.g., RP2040 starts core 1 from `post_init`).
 - How cross-core tasks are dispatched (e.g., via `rtic-sw-pass` and `spawn_from`).
 - How shared resources are protected across cores (e.g., interrupt masking, threshold-based locking, or multi-binary shared memory).
 
-For multi-binary systems, the `multibin` feature splits the expanded output into per-core guarded sections. The `multipac` feature allows each core to use a different PAC path.
-
 ## Next steps
 
 - [Writing Compilation Passes](Distributor-Guide-Writing-Compilation-Passes)
 - [Writing Distributions](Distributor-Guide-Writing-Distributions)
-- [Multibin and Multipac](Distributor-Guide-Multibin-Multipac)

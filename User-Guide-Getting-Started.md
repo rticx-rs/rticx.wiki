@@ -21,38 +21,6 @@ This repository ships several reference distributions. Pick one that matches you
 | `rtic-hippo` | RISC-V Hippomenes | Single-core RISC-V experiments |
 | `atalanta-rtic` | RISC-V Atalanta | Single-core RISC-V experiments |
 
-## Build an example
-
-There is no root `Cargo.toml`. Each crate is built independently.
-
-### RP2040 examples
-
-```bash
-cd distributions/rp2040-rtic
-cargo build --example hello_rtic
-cargo build --example ping_pong
-```
-
-### Renode STM32 multicore example
-
-`stm32-renode-rtic` uses the `multibin` feature, so each core is compiled separately:
-
-```bash
-cd distributions/stm32-renode-rtic
-RUSTFLAGS='--cfg core="0"' cargo build --example ping_pong
-RUSTFLAGS='--cfg core="1"' cargo build --example ping_pong
-```
-
-Then run the Renode emulation script provided in the distribution.
-
-### Running unit tests
-
-The only crate in this repository with host-runnable unit tests is `rtic-spsc`:
-
-```bash
-cd rtic-spsc
-cargo test
-```
 
 ## Create your own application
 
