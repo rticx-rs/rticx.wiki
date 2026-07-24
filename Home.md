@@ -1,6 +1,6 @@
 # RTIC Modular Rewrite Wiki
 
-Welcome to the documentation for the modular rewrite of the RTIC (Real-Time Interrupt-driven Concurrency) framework for Rust.
+Welcome to the documentation for the modular rewrite of the RTIC (Real-Time Interrupt-driven Concurrency) framework.
 
 ## Documentation for application developers
 
