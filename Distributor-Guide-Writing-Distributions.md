@@ -95,17 +95,69 @@ use my_rtic::app;
 mod my_app { ... }
 ```
 
-## Feature flags
+## Feature gating compilation passes
 
-Expose the passes you want to enable as Cargo features on the macro crate and the library crate:
+You should expose a compilation pass as a Cargo feature when its syntax is optional for the distribution. This lets users opt into syntax extensions and keeps compile times, dependency trees, and generated code small when those extensions are not needed.
+
+### When to feature-gate a pass
+
+Feature-gating is appropriate when:
+
+- The pass adds new syntax that not every application uses (e.g., `#[sw_task]`, `spawn`, `deadline = ...`).
+- Omitting the pass significantly reduces compilation time, dependencies, or generated code.
+- The distribution works correctly for a meaningful subset of applications without the pass.
+
+Do **not** feature-gate a pass when:
+
+- It is part of the distribution's core programming model and every application is expected to use it.
+- It is required for the backend to produce correct code for the target.
+
+The core compilation pass provided by `rtic-core` is always required and is not feature-gated.
+
+### Example `Cargo.toml` in the macro crate
 
 ```toml
+[dependencies]
+rtic-core = { path = "../rtic-core" }
+rtic-sw-pass = { path = "../rtic-sw-pass", optional = true, features = ["proc-macro"] }
+rtic-auto-assign = { path = "../rtic-auto-assign", optional = true }
+
+[features]
+swtasks = ["rtic-sw-pass"]
+autoassign = ["rtic-auto-assign"]
+```
+
+### Example conditional registration in the proc macro
+
+```rust
+#[proc_macro_attribute]
+pub fn app(args: TokenStream, input: TokenStream) -> TokenStream {
+    let mut builder = RticMacroBuilder::new(MyBackend);
+
+    #[cfg(feature = "swtasks")]
+    builder.bind_pre_core_pass(rtic_sw_pass::SoftwarePass::new(MySwBackend));
+
+    #[cfg(feature = "autoassign")]
+    builder.bind_pre_core_pass(rtic_auto_assign::AutoAssignPass);
+
+    builder.build_rtic_macro(args, input)
+}
+```
+
+### Re-export the same features from the library crate
+
+The user-facing library crate should mirror the macro crate features so users can enable them from their own `Cargo.toml`:
+
+```toml
+[dependencies]
+rtic-macro = { path = "my-rtic-macro" }
+
 [features]
 swtasks = ["rtic-macro/swtasks"]
 autoassign = ["rtic-macro/autoassign"]
 ```
 
-This lets users opt into syntax extensions without paying for them when they are not needed.
+A pass is considered optional if the core RTIC syntax (`#[app]`, `#[init]`, `#[idle]`, `#[shared]`, `#[task]`) works correctly without it. Mandatory passes can be registered unconditionally.
 
 ## Single-core vs multicore
 

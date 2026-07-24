@@ -9,7 +9,6 @@ This guide walks you through building your first RTIC application using an exist
   ```bash
   rustup target add thumbv6m-none-eabi
   ```
-- Required tools for running Renode-based examples if you use `stm32-renode-rtic`.
 
 ## Choose a distribution
 
@@ -33,8 +32,6 @@ cd distributions/rp2040-rtic
 cargo build --example hello_rtic
 cargo build --example ping_pong
 ```
-
-The `swtasks` feature is enabled by the example dev-dependencies, so you do not need to pass `--features`.
 
 ### Renode STM32 multicore example
 
@@ -62,7 +59,7 @@ cargo test
 1. Create a new Rust binary crate that depends on one of the distributions, e.g.:
    ```toml
    [dependencies]
-   rp2040-rtic = { path = "path/to/distributions/rp2040-rtic" }
+   xxx-rtic = { path = "path/or/version/to/distributions/xxx-rtic" }
    ```
 2. Write an RTIC application using the attributes described in the [Syntax Reference](User-Guide-Syntax).
 3. Build and flash/run as appropriate for your target.

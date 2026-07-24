@@ -2,8 +2,6 @@
 
 Welcome to the documentation for the modular rewrite of the RTIC (Real-Time Interrupt-driven Concurrency) framework for Rust.
 
-This project separates the generic RTIC proc-macro logic into a core crate (`rtic-core`) and lets target-specific functionality live in pluggable **distributions**. New language features can be added as external **compilation passes** without modifying the core.
-
 ## Documentation for application developers
 
 If you want to write an RTIC application using an existing distribution, start here:
@@ -23,7 +21,8 @@ If you want to port RTIC to new hardware or write a new compilation pass, start 
 - [Writing Distributions](Distributor-Guide-Writing-Distributions)
 - [Multibin and Multipac](Distributor-Guide-Multibin-Multipac)
 
-## Publications
 
-- [Thesis / paper about this project](THESIS_URL_PLACEHOLDER)
-- [Additional publications](PUBLICATIONS_URL_PLACEHOLDER)
+## Publications
+- [Master thesis: Modular and Multicore RTIC](https://trepo.tuni.fi/bitstream/10024/162037/2/MadaouiZakaria.pdf)
+- [Paper: Towards modularity of the Rust RTIC real-time scheduling framework](https://ieeexplore.ieee.org/document/10752441)
+- [Paper: Modular RTIC: Lightweight Real Time for Customized Architectures](https://www.diva-portal.org/smash/get/diva2:1993122/FULLTEXT01.pdf)
