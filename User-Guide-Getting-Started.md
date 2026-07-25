@@ -1,6 +1,6 @@
 # Getting Started
 
-This guide walks you through building your first RTIC application using an existing distribution.
+This guide walks you through building your first RTICX application using an existing distribution.
 
 ## Prerequisites
 
@@ -9,7 +9,7 @@ This guide walks you through building your first RTIC application using an exist
   ```bash
   rustup target add thumbv6m-none-eabi
   ```
-  For `cortex-m-rtic`, add the target matching your device:
+  For `rticx-cortex-m`, add the target matching your device:
   ```bash
   # armv7-m and above (STM32F1, STM32F4, …)
   rustup target add thumbv7m-none-eabi
@@ -23,16 +23,16 @@ This repository ships several reference distributions. Pick one that matches you
 
 | Distribution | Target | Good for |
 |--------------|--------|----------|
-| `cortex-m-rtic` | Single-core Cortex-M (armv6-m / armv7-m) | Generic Cortex-M targets; runs under QEMU, supports BASEPRI and interrupt source-masking locking |
-| `rp2040-rtic` | Raspberry Pi Pico / RP2040 | Getting started, single-core and multicore examples |
-| `stm32-renode-rtic` | Renode-simulated STM32F1C3-like | Multicore simulation |
-| `rtic-hippo` | RISC-V Hippomenes | Single-core RISC-V experiments |
-| `atalanta-rtic` | RISC-V Atalanta | Single-core RISC-V experiments |
+| `rticx-cortex-m` | Single-core Cortex-M (armv6-m / armv7-m) | Generic Cortex-M targets; runs under QEMU, supports BASEPRI and interrupt source-masking locking |
+| `rticx-rp2040` | Raspberry Pi Pico / RP2040 | Getting started, single-core and multicore examples |
+| `rticx-stm32-renode` | Renode-simulated STM32F1C3-like | Multicore simulation |
+| `rticx-hippo` | RISC-V Hippomenes | Single-core RISC-V experiments |
+| `rticx-atalanta` | RISC-V Atalanta | Single-core RISC-V experiments |
 
 
-## Try `cortex-m-rtic` under QEMU (no hardware required)
+## Try `rticx-cortex-m` under QEMU (no hardware required)
 
-The `cortex-m-rtic` distribution ships a QEMU-runnable playground.
+The `rticx-cortex-m` distribution ships a QEMU-runnable playground.
 
 Install QEMU and the two Cortex-M targets:
 
@@ -50,11 +50,11 @@ make qemu-armv7m   # BASEPRI locking only
 make qemu-armv6m   # interrupt source masking only
 ```
 
-The examples are located in `distributions/cortex-m-rtic/example-apps`. You modify them, rebuild and run on qemu:
+The examples are located in `distributions/rticx-cortex-m/example-apps`. You modify them, rebuild and run on qemu:
 
 ```bash
-cd distributions/cortex-m-rtic/example-apps/armv7m-app && cargo run --example hello_rtic
-cd distributions/cortex-m-rtic/example-apps/armv6m-app && cargo run --example hello_rtic
+cd distributions/rticx-cortex-m/example-apps/armv7m-app && cargo run --example hello_rtic
+cd distributions/rticx-cortex-m/example-apps/armv6m-app && cargo run --example hello_rtic
 ```
 
 
@@ -65,7 +65,7 @@ tick 1: counter = 1
 tick 2: counter = 2
 tick 3: counter = 3
 tick 4: counter = 4
-SUCCESS: 4 spawns completed under RTIC locking
+SUCCESS: 4 spawns completed
 ```
 
 ## Create your own application
@@ -73,9 +73,9 @@ SUCCESS: 4 spawns completed under RTIC locking
 1. Create a new Rust binary crate that depends on one of the distributions, e.g.:
    ```toml
    [dependencies]
-   xxx-rtic = { path = "path/or/version/to/distributions/xxx-rtic" }
+   rticx-distro = { path = "path/or/version/to/rticx-distro" }
    ```
-2. Write an RTIC application using the attributes described in the [Syntax Reference](User-Guide-Syntax).
+2. Write an RTICX application using the attributes described in the [Syntax Reference](User-Guide-Syntax).
 3. Build and flash/run as appropriate for your target.
 
 ## Next steps

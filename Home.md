@@ -1,10 +1,10 @@
-# RTIC Modular Rewrite Wiki
+# eXtensible RTIC Wiki
 
-Welcome to the documentation for the modular rewrite of the RTIC (Real-Time Interrupt-driven Concurrency) framework.
+Welcome to the documentation for the modular rewrite of the RTIC framework.
 
 ## Documentation for application developers
 
-If you want to write an RTIC application using an existing distribution, start here:
+If you want to write an RTICX application using an existing distribution, start here:
 
 - [User Guide](User-Guide)
 - [Getting Started](User-Guide-Getting-Started)
@@ -13,7 +13,7 @@ If you want to write an RTIC application using an existing distribution, start h
 
 ## Documentation for distribution developers
 
-If you want to port RTIC to new hardware or write a new compilation pass, start here:
+If you want to port RTICX to new hardware or write a new compilation pass, start here:
 
 - [Distributor Guide](Distributor-Guide)
 - [Architecture](Distributor-Guide-Architecture)

@@ -1,45 +1,45 @@
 # Architecture
 
-This page describes the modular architecture of the RTIC rewrite and how the core framework, compilation passes, and distributions interact.
+This page describes the modular architecture of the RTICX rewrite and how the core framework, compilation passes, and distributions interact.
 
 ## Three layers
 
 ```
 ┌─────────────────────────────────────────────┐
-│  User application                             │
-│  #[rtic::app(...)]                            │
+│  User application                           │
+│  #[<distro>::app(...)]                      │
 └──────────────────┬──────────────────────────┘
                    │
 ┌──────────────────▼──────────────────────────┐
-│  Distribution                                 │
-│  - RticMacroBuilder                           │
-│  - CorePassBackend impl                       │
-│  - Selected passes (pre/post core)            │
+│  Distribution                               │
+│  - RticMacroBuilder                         │
+│  - CorePassBackend impl                     │
+│  - Selected passes (pre/post core)          │
 └──────────────────┬──────────────────────────┘
                    │
 ┌──────────────────▼──────────────────────────┐
-│  Compilation passes                           │
-│  - RticPass implementations                   │
-│  - Pure syntax-to-syntax transformations      │
+│  Compilation passes                         │
+│  - RticPass implementations                 │
+│  - Pure syntax-to-syntax transformations    │
 └──────────────────┬──────────────────────────┘
                    │
 ┌──────────────────▼──────────────────────────┐
-│  rtic-core                                    │
-│  - Parse #[rtic::app]                         │
-│  - Run SRP analysis                           │
-│  - Generate code via CorePassBackend          │
+│  rticx-core                                 │
+│  - Parse #[<distro>::app]                   │
+│  - Run SRP analysis                         │
+│  - Generate code via CorePassBackend        │
 └─────────────────────────────────────────────┘
 ```
 
-## `rtic-core`
+## `rticx-core`
 
-`rtic-core` is the bottom layer. It is responsible for:
+`rticx-core` is the bottom layer. It is responsible for:
 
-- Parsing the `#[rtic::app]` attribute and the annotated module into an AST (`App`).
+- Parsing the `#[<distro>::app]` attribute and the annotated module into an AST (`App`).
 - Running resource-ceiling analysis under the Stack Resource Policy (SRP).
 - Generating the final Rust code for tasks, resources, `init`, `idle`, and interrupt dispatchers.
 
-To keep `rtic-core` target-agnostic, the actual hardware-specific code generation is delegated to a backend trait.
+To keep `rticx-core` target-agnostic, the actual hardware-specific code generation is delegated to a backend trait.
 
 ## `CorePassBackend`
 
@@ -79,7 +79,7 @@ Passes are pure syntax-to-syntax transformations. They receive the macro argumen
 
 ### Pre-core passes
 
-Run before the module is parsed by `rtic-core`. They are used to transform high-level syntax into the core RTIC syntax that the core pass understands. For example, the software-tasks pass converts `#[sw_task]` and `spawn` calls into hardware tasks and dispatcher queues.
+Run before the module is parsed by `rticx-core`. They are used to transform high-level syntax into the core RTICX syntax that the core pass understands. For example, the software-tasks pass converts `#[sw_task]` and `spawn` calls into hardware tasks and dispatcher queues.
 
 ### Post-core passes
 
@@ -109,10 +109,10 @@ The pipeline order inside `build_rtic_macro` is:
 
 ## Multicore model (WIP...)
 
-RTIC applications can target multiple homogeneous cores (single binary). The core compilation pass generates per-core entry points, interrupt handlers, and shared resource proxies. The backend decides:
+RTICX applications can target multiple homogeneous cores (single binary). The core compilation pass generates per-core entry points, interrupt handlers, and shared resource proxies. The backend decides:
 
 - How each core is started (e.g., RP2040 starts core 1 from `post_init`).
-- How cross-core tasks are dispatched (e.g., via `rtic-sw-pass` and `spawn_from`).
+- How cross-core tasks are dispatched (e.g., via `rticx-sw-pass` and `spawn_from`).
 - How shared resources are protected across cores (e.g., interrupt masking, threshold-based locking, or multi-binary shared memory).
 
 ## Next steps

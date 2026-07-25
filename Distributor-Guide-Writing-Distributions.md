@@ -1,6 +1,6 @@
 # Writing Distributions
 
-This page explains how to create a new RTIC distribution for a target that is not already covered by the reference distributions.
+This page explains how to create a new RTICX distribution for a target that is not already covered by the reference distributions.
 
 ## Important: new distributions live out-of-tree
 
@@ -11,16 +11,16 @@ This repository only maintains the core framework and a small set of reference d
 A distribution consists of two crates:
 
 1. **The library crate** — users depend on this. It re-exports the proc macro and exposes an `export` module with runtime helpers.
-2. **The macro crate** — defines the actual `#[rtic::app]` proc macro and implements the backend traits.
+2. **The macro crate** — defines the actual `#[<distro>::app]` proc macro and implements the backend traits.
 
 Example layout:
 
 ```
-my-rtic/
+my-rticx/
 ├── Cargo.toml
 ├── src/
 │   └── lib.rs          # re-exports app macro and export module
-└── my-rtic-macro/
+└── my-rticx-macro/
     ├── Cargo.toml
     └── src/
         └── lib.rs      # proc macro + backend impl
@@ -28,7 +28,7 @@ my-rtic/
 
 ## Implementing `CorePassBackend`
 
-The macro crate implements `rtic_core::CorePassBackend`. This is the bulk of the target-specific work. Refer to the method table in [Architecture](Distributor-Guide-Architecture) for the full interface.
+The macro crate implements `rticx_core::CorePassBackend`. This is the bulk of the target-specific work. Refer to the method table in [Architecture](Distributor-Guide-Architecture) for the full interface.
 
 At minimum, you must implement:
 
@@ -45,7 +45,7 @@ At minimum, you must implement:
 
 ```rust
 use proc_macro::TokenStream;
-use rtic_core::RticMacroBuilder;
+use rticx_core::RticMacroBuilder;
 
 #[proc_macro_attribute]
 pub fn app(args: TokenStream, input: TokenStream) -> TokenStream {
@@ -77,19 +77,19 @@ impl SwPassBackend for MySwBackend {
 The library crate re-exports the macro and provides the `export` module:
 
 ```rust
-pub use my_rtic_macro::app;
+pub use my_rticx_macro::app;
 
 pub mod export {
     // Re-export target runtime helpers, e.g.:
     // pub use cortex_m::peripheral::NVIC;
-    // pub use rtic_sw_pass::export::*;
+    // pub use rticx_sw_pass::export::*;
 }
 ```
 
 Users write:
 
 ```rust
-use my_rtic::app;
+use my_rticx::app;
 
 #[app(device = ...)]
 mod my_app { ... }
@@ -112,19 +112,19 @@ Do **not** feature-gate a pass when:
 - It is part of the distribution's core programming model and every application is expected to use it.
 - It is required for the backend to produce correct code for the target.
 
-The core compilation pass provided by `rtic-core` is always required and is not feature-gated.
+The core compilation pass provided by `rticx-core` is always required and is not feature-gated.
 
 ### Example `Cargo.toml` in the macro crate
 
 ```toml
 [dependencies]
-rtic-core = { path = "../rtic-core" }
-rtic-sw-pass = { path = "../rtic-sw-pass", optional = true, features = ["proc-macro"] }
-rtic-auto-assign = { path = "../rtic-auto-assign", optional = true }
+rticx-core = { path = "../rticx-core" }
+rticx-sw-pass = { path = "../rticx-sw-pass", optional = true, features = ["proc-macro"] }
+rticx-auto-assign = { path = "../rticx-auto-assign", optional = true }
 
 [features]
-swtasks = ["rtic-sw-pass"]
-autoassign = ["rtic-auto-assign"]
+swtasks = ["rticx-sw-pass"]
+autoassign = ["rticx-auto-assign"]
 ```
 
 ### Example conditional registration in the proc macro
@@ -135,10 +135,10 @@ pub fn app(args: TokenStream, input: TokenStream) -> TokenStream {
     let mut builder = RticMacroBuilder::new(MyBackend);
 
     #[cfg(feature = "swtasks")]
-    builder.bind_pre_core_pass(rtic_sw_pass::SoftwarePass::new(MySwBackend));
+    builder.bind_pre_core_pass(rticx_sw_pass::SoftwarePass::new(MySwBackend));
 
     #[cfg(feature = "autoassign")]
-    builder.bind_pre_core_pass(rtic_auto_assign::AutoAssignPass);
+    builder.bind_pre_core_pass(rticx_auto_assign::AutoAssignPass);
 
     builder.build_rtic_macro(args, input)
 }
@@ -150,14 +150,14 @@ The user-facing library crate should mirror the macro crate features so users ca
 
 ```toml
 [dependencies]
-rtic-macro = { path = "my-rtic-macro" }
+rticx-macro = { path = "my-rticx-macro" }
 
 [features]
-swtasks = ["rtic-macro/swtasks"]
-autoassign = ["rtic-macro/autoassign"]
+swtasks = ["rticx-macro/swtasks"]
+autoassign = ["rticx-macro/autoassign"]
 ```
 
-A pass is considered optional if the core RTIC syntax (`#[app]`, `#[init]`, `#[idle]`, `#[shared]`, `#[task]`) works correctly without it. Mandatory passes can be registered unconditionally.
+A pass is considered optional if the core RTICX syntax (`#[app]`, `#[init]`, `#[idle]`, `#[shared]`, `#[task]`) works correctly without it. Mandatory passes can be registered unconditionally.
 
 ## Single-core vs multicore
 
@@ -166,21 +166,21 @@ A pass is considered optional if the core RTIC syntax (`#[app]`, `#[init]`, `#[i
 
 ## Validation and debugging
 
-Use the `debug_expand` feature of `rtic-core` to write the expanded macro output to `examples/{binary_name}_expanded.rs`:
+Use the `debug_expand` feature of `rticx-core` to write the expanded macro output to `examples/{binary_name}_expanded.rs`:
 
 ```toml
 [features]
-debug_expand = ["rtic-core/debug_expand"]
+debug_expand = ["rticx-core/debug_expand"]
 ```
 
 ## Reference distributions
 
 Study the existing reference distributions for concrete examples:
 
-- `rp2040-rtic` — dual-core Cortex-M0+ with software tasks.
-- `stm32-renode-rtic` — multi-binary multicore build.
-- `rtic-hippo` — single-core RISC-V with threshold-based locking.
-- `atalanta-rtic` — single-core RISC-V.
+- `rticx-rp2040` — dual-core Cortex-M0+ with software tasks.
+- `rticx-stm32-renode` — multi-binary multicore build.
+- `rticx-hippo` — single-core RISC-V with threshold-based locking.
+- `rticx-atalanta` — single-core RISC-V.
 
 ## Next steps
 

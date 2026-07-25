@@ -1,6 +1,6 @@
 # Distributor Guide
 
-This guide is for developers who want to port RTIC to new hardware, create a new distribution, or write a new compilation pass.
+This guide is for developers who want to port RTICX to new hardware, create a new distribution, or write a new compilation pass.
 
 It assumes you are familiar with the user-facing syntax described in the [User Guide](User-Guide) and [Syntax Reference](User-Guide-Syntax).
 
@@ -8,11 +8,11 @@ It assumes you are familiar with the user-facing syntax described in the [User G
 
 A distributor crate:
 
-1. Implements the low-level, target-specific backend traits defined by `rtic-core` (and optionally by passes such as `rtic-sw-pass`).
+1. Implements the low-level, target-specific backend traits defined by `rticx-core` (and optionally by passes such as `rticx-sw-pass`).
 2. Registers the compilation passes it wants to use via `RticMacroBuilder`.
-3. Exposes the final `#[rtic::app]` proc macro.
+3. Exposes the final `#[<distro>::app]` proc macro.
 
-The result is a self-contained RTIC distribution that application developers can depend on.
+The result is a self-contained RTICX distribution that application developers can depend on.
 
 ## Important scope note
 
@@ -22,13 +22,13 @@ This repository maintains the core framework and a set of reference distribution
 
 - [Architecture](Distributor-Guide-Architecture) — how the core, passes, and distributions fit together.
 - [Writing Compilation Passes](Distributor-Guide-Writing-Compilation-Passes) — implementing the `RticPass` trait.
-- [Writing Distributions](Distributor-Guide-Writing-Distributions) — implementing backends and exposing `#[rtic::app]`.
+- [Writing Distributions](Distributor-Guide-Writing-Distributions) — implementing backends and exposing `#[<distro>::app]`.
 
 ## Core concepts
 
 - `RticMacroBuilder` — the API used by every distribution to assemble the macro pipeline.
 - `CorePassBackend` — the target-specific interface for the core code generation phase.
 - `RticPass` — the interface for syntax-transformation passes.
-- Backend extension traits — passes such as `rtic-sw-pass` may define their own backend traits (e.g., `SwPassBackend`) for target-specific details.
+- Backend extension traits — passes such as `rticx-sw-pass` may define their own backend traits (e.g., `SwPassBackend`) for target-specific details.
 
 Start with [Architecture](Distributor-Guide-Architecture) for the big picture.

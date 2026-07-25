@@ -1,16 +1,16 @@
 # Writing Compilation Passes
 
-This page explains how to write a new compilation pass that can be plugged into an RTIC distribution.
+This page explains how to write a new compilation pass that can be plugged into an RTICX distribution.
 
 ## What is a compilation pass?
 
-A compilation pass is a self-contained crate that implements a subset of RTIC functionality. It transforms RTIC syntax into RTIC syntax, usually simplifying the input so that the next pass or the core pass can understand it.
+A compilation pass is a self-contained crate that implements a subset of RTICX functionality. It transforms user application syntax from a higher to a lower level syntax representation, usually expanding the input so that the next pass or the core pass can understand it.
 
 For example, the software-tasks pass transforms `#[sw_task]` and `spawn()` calls into hardware tasks and dispatcher interrupts. The deadline pass converts `deadline = D` into `priority = N`. The auto-assign pass infers `core = N` from shared resource usage.
 
 ## The `RticPass` trait
 
-Every pass implements `RticPass` from `rtic-core`:
+Every pass implements `RticPass` from `rticx-core`:
 
 ```rust
 use proc_macro2::TokenStream as TokenStream2;
@@ -27,7 +27,7 @@ pub trait RticPass {
 }
 ```
 
-- `args` — the token stream of the `#[rtic::app(...)]` attribute arguments.
+- `args` — the token stream of the `#[<distro>::app(...)]` attribute arguments.
 - `app_mod` — the annotated module.
 - The return value is the transformed `(args, app_mod)`.
 - `pass_name` is used in error messages to identify which pass failed.
@@ -37,21 +37,21 @@ pub trait RticPass {
 Passes can be registered as **pre-core** or **post-core** passes:
 
 ```rust
-use rtic_core::RticMacroBuilder;
+use rticx_core::RticMacroBuilder;
 
 let mut builder = RticMacroBuilder::new(my_backend);
 builder.bind_pre_core_pass(MyPass);
 builder.bind_post_core_pass(MyPostPass);
 ```
 
-- Pre-core passes run before `rtic-core` parses the module. Use them to expand high-level syntax into core RTIC syntax.
+- Pre-core passes run before `rticx-core` parses the module. Use them to expand high-level syntax into core RTICX syntax.
 - Post-core passes run after code generation. Use them to inspect or augment the generated token stream.
 
 ## Pass-specific backend traits
 
 If a pass needs target-specific information, it can define its own backend trait. The distribution implements this trait and passes the implementation to the pass constructor.
 
-For example, `rtic-sw-pass` defines `SwPassBackend`:
+For example, `rticx-sw-pass` defines `SwPassBackend`:
 
 ```rust
 pub trait SwPassBackend {
@@ -69,7 +69,7 @@ pub trait SwPassBackend {
 
 A typical pass crate contains:
 
-1. A `Cargo.toml` with `rtic-core` as a dependency.
+1. A `Cargo.toml` with `rticx-core` as a dependency.
 2. A public type implementing `RticPass`.
 3. Optionally, a public backend trait for target-specific hooks.
 4. A public constructor that accepts the backend trait implementation.
@@ -79,7 +79,7 @@ A typical pass crate contains:
 ```rust
 use proc_macro2::TokenStream as TokenStream2;
 use syn::ItemMod;
-use rtic_core::RticPass;
+use rticx_core::RticPass;
 
 pub struct MyPass;
 
