@@ -79,11 +79,13 @@ A typical pass crate contains:
 ```rust
 use proc_macro2::TokenStream as TokenStream2;
 use syn::ItemMod;
-use rticx_core::RticPass;
+use rticx_core::{RticPass, InfoBus};
 
-pub struct MyPass;
+pub struct MyPass();
 
 impl RticPass for MyPass {
+    fn subscribe(&mut self, _info_bus: InfoBus) {}
+
     fn run_pass(
         &self,
         args: TokenStream2,
