@@ -19,16 +19,7 @@ This guide walks you through building your first RTICX application using an exis
 
 ## Choose a distribution
 
-This repository ships several reference distributions. Pick one that matches your hardware or simulator:
-
-| Distribution | Target | Good for |
-|--------------|--------|----------|
-| `rticx-cortex-m` | Single-core Cortex-M (armv6-m / armv7-m) | Generic Cortex-M targets; runs under QEMU, supports BASEPRI and interrupt source-masking locking |
-| `rticx-rp2040` | Raspberry Pi Pico / RP2040 | Getting started, single-core and multicore examples |
-| `rticx-stm32-renode` | Renode-simulated STM32F1C3-like | Multicore simulation |
-| `rticx-hippo` | RISC-V Hippomenes | Single-core RISC-V experiments |
-| `rticx-atalanta` | RISC-V Atalanta | Single-core RISC-V experiments |
-
+This repository ships several reference distributions. Pick one that matches your hardware or simulator: [Supported Distributions](User-Guide-Supported-Distributions)
 
 ## Try `rticx-cortex-m` under QEMU (no hardware required)
 
