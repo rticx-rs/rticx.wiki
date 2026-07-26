@@ -57,7 +57,7 @@ To keep `rticx-core` target-agnostic, the actual hardware-specific code generati
 | `pre_codegen_validation(...)` | Target-specific validation before codegen. |
 | `default_task_priority()` | Fallback priority when omitted. |
 | `entry_attrs()` | Attributes injected onto entry points. |
-| `task_attrs()` | Attributes injected onto task interrupt handlers. |
+| `task_attrs(...)` | Attributes injected onto task interrupt handlers. |
 
 ## Compilation passes
 

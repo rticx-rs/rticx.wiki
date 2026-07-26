@@ -37,7 +37,6 @@ At minimum, you must implement:
 - `wrap_task_execution` — how a task body is wrapped in an interrupt handler.
 - `post_init` — code after initialization.
 - `entry_name`, `entry_attrs` — entry point naming and attributes.
-- `task_attrs` — attributes injected onto task interrupt handlers.
 - `default_task_priority` — fallback task priority.
 - `generate_interrupt_free_fn` — the global critical-section function.
 
