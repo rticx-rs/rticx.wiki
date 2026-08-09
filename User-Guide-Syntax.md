@@ -97,6 +97,9 @@ impl RticSwTask for MySwTask {
 - `MySwTask::spawn(value)` — spawn from the same core.
 - `MySwTask::spawn_from(core, value)` — spawn from another core, when allowed.
 
+**Spawning from `#[init]` always returns `Err(input)`**. Use `#[post_init]` to spawn initial tasks.
+
+
 ## Resource locking
 
 Inside a task, shared resources are accessed through the `shared` proxy and locked to obtain a mutable reference:
@@ -149,7 +152,33 @@ The `make_channel!` macro creates a channel backed by static memory, returning `
 let _ = Worker::spawn(input);                       // same core → Result<(), Input>
 let _ = Worker::spawn_from(core_token, input);      // cross-core (spawn_by)
 // Ok(()) on success, Err(input) if the task is already running
+// Err(input) if called from #[init] (tasks not yet initialized)
 ```
+
+**Spawning from `#[init]` always returns `Err(input)`**. Use `#[post_init]` to spawn initial tasks.
+
+### Priority 0 async tasks
+
+Setting `priority = 0` assigns the task to the **idle executor** — a framework-generated `#[idle]` task that busy-polls all priority-0 futures. Priority-0 tasks do not require a dispatcher IRQ.
+
+```rust
+#[async_task(priority = 0)]
+struct Background;
+impl RticAsyncTask for Background {
+    type InitArgs = ();
+    type SpawnInput = ();
+    fn init(_: Self::InitArgs) -> Self { Self }
+    async fn exec(&mut self, _input: ()) {
+        loop {
+            do_background_work().await;
+        }
+    }
+}
+```
+
+- **No dispatcher needed**: priority-0 tasks are polled by the idle loop, not by an interrupt-driven dispatcher.
+- **No custom `#[idle]`**: defining priority-0 tasks and a custom `#[idle]` simultaneously is a compile error. Use `#[post_init]` to spawn initial tasks instead.
+- **No cross-core priority 0**: `spawn_by != core` is disallowed for priority-0 tasks.
 
 ### Dispatcher requirements
 
