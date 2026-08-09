@@ -177,7 +177,6 @@ debug_expand = ["rticx-core/debug_expand"]
 Study the existing reference distributions for concrete examples:
 
 - `rticx-rp2040` — dual-core Cortex-M0+ with software tasks.
-- `rticx-stm32-renode` — multi-binary multicore build.
 - `rticx-hippo` — single-core RISC-V with threshold-based locking.
 - `rticx-atalanta` — single-core RISC-V.
 
