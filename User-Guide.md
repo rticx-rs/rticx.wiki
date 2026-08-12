@@ -13,6 +13,7 @@ RTICX is a Rust framework for building event-driven, real-time embedded applicat
 - **Priorities** — RTICX assigns ceilings based on task priorities so that higher-priority tasks can preempt safely.
 - **Init** — the startup task that runs once and returns the initial shared resources.
 - **Idle** — the loop that runs when no task is active.
+- **Multicore** — RTICX supports single-binary multicore (e.g. dual-core RP2040). Tasks are assigned to cores via `core = N` and communicate through cross-core task spawning. See the [Multicore section](User-Guide-Syntax#multicore) in the Syntax Reference and the [Architecture](Distributor-Guide-Architecture) page for the underlying design.
 
 ## Next steps
 

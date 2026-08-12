@@ -1,6 +1,6 @@
 # Getting Started
 
-This guide walks you through building your first RTICX application using an existing distribution.
+This guide walks you through building your first RTICX application using an existing distribution. RTICX supports single-binary multicore (e.g. dual-core RP2040); see the [Multicore section](User-Guide-Syntax#multicore) in the Syntax Reference for multicore attributes.
 
 ## Prerequisites
 

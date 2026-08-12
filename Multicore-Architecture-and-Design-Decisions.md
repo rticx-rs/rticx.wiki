@@ -66,8 +66,8 @@ FIFOs (one per direction) shared between the cores. The protocol:
    ```rust
    let sio = unsafe { &(*rp2040_hal::pac::SIO::PTR) };
    cortex_m::interrupt::free(|_| {
-       if sio.fifo_st.read().rdy().bit() {
-           sio.fifo_wr.write(|wr| unsafe { wr.bits(irq as u32) });
+       if sio.fifo_st().read().rdy().bit() {
+           sio.fifo_wr().write(|wr| unsafe { wr.bits(irq as u32) });
            Ok(())
        } else {
            Err(FullFifoErr) // FIFO is full — caller must retry
@@ -146,7 +146,7 @@ mechanism:
 fn generate_wake_pend_fn(&self, core: u32, mut empty_body_fn: ItemFn) -> ItemFn {
     let body = parse_quote!({
         let current_core = unsafe {
-            (*rp2040_hal::pac::SIO::PTR).cpuid.read().bits()
+            (*rp2040_hal::pac::SIO::PTR).cpuid().read().bits()
         };
         if current_core == #core {
             // Same core: direct NVIC pend (fast path)
