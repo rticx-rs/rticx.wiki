@@ -1,6 +1,6 @@
 # Architecture
 
-This page describes the modular architecture of the RTICX rewrite and how the core framework, compilation passes, and distributions interact.
+This page describes the modular architecture of RTICX and how the core framework, compilation passes, and distributions interact in addition to how multicore is supported.
 
 ## Three layers
 
@@ -107,13 +107,37 @@ The pipeline order inside `build_rtic_macro` is:
 7. Run post-core passes in insertion order.
 8. If `debug_expand` is enabled, write the expansion to `examples/{binary_name}_expanded.rs`.
 
-## Multicore model (WIP...)
+## Core compilation pass
+TBA
 
-RTICX applications can target multiple homogeneous cores (single binary). The core compilation pass generates per-core entry points, interrupt handlers, and shared resource proxies. The backend decides:
+## Software Tasks pass
+TBA
 
-- How each core is started (e.g., RP2040 starts core 1 from `post_init`).
-- How cross-core tasks are dispatched (e.g., via `rticx-sw-pass` and `spawn_from`).
-- How shared resources are protected across cores (e.g., interrupt masking, threshold-based locking, or multi-binary shared memory).
+## Async Tasks Pass
+TBA
+
+## Multicore model
+
+RTICX expands the original RTIC framework syntax and implementation to support multicore targets without sacrificing the SRP guarantees. It does that by first setting the following restrictions:
+
+- Each core has owns and manages its own set of shared resources (#[shared(core = N)]). This is in order to preserve SRP guarantees.
+
+- Software/Async tasks as the primary method of inter-core communication. One core can spawn a software task on the other core and pass arguments to it. these tasks are knowns as `cross-core` tasks.
+
+- cross-core tasks are constrained further to preserve SRP. A software tasks dispatcher can either manage core-local or cross-core tasks but not both. I.e, a priority line can be reserved for either core-local tasks or cross-core tasks. Furthermore, the user has to specify which core a cross-core task belongs to (core = N) and which other core will be able to spawn it (spawned_by = M). The reason for those two restrictions is that there can only be one producer and one consumer for the queues that are used by dispatchers to pass task arguments. In the case of core-local, the same core is both the consumer and producer. In cross-core case, one core is a producer and the other is consumer.
+
+- the pending of an interrupt from one core on another core is implementation specific and is managed by the distribution that enabled multicore support.
+
+- In some distributions, asynchronous channels (`async` feature) can also be used as another mean of cross-core communication if the distribution implements additional bindings which will be described in a later stage.
+
+- Currently multicore support in RTICX is restricted to homogeneous architectures where all cores share the same memory and only a single binary is required. This type of targets will be referred to as `single-binary` multicore targets. `multi-binary` multicore targets support is under work and will be released in the near future.
+
+The core compilation pass generates per-core entry points, interrupt handlers, and shared resource proxies. The backend decides:
+
+- How each core is started (e.g., RP2040 starts core 1 from `post_init` backend binding).
+- If sw-pass or async-pass is enabled, how cross-core tasks are dispatched. (e.g RP2040 uses mailboxes for cross-core interrupt pending), and optionally how async executor's interrupt is pended by the waker.
+
+More details are discussed in **[Multicore Architecture and Design Decisions](Multicore-Architecture-and-Design-Decisions)** page.
 
 ## Next steps
 
