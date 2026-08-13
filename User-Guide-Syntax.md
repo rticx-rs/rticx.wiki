@@ -126,6 +126,17 @@ impl RticSwTask for MySwTask {
 **Spawning from `#[init]` always returns `Err(input)`**. Use `#[post_init]` to spawn initial tasks.
 
 
+## Post Init: `#[post_init]`
+
+```rust
+#[post_init]
+fn spawn_initial_tasks() {
+    let _ = MySwTask::spawn(1);
+}
+```
+
+The `post_init` (optional) function runs once at startup after the system initialization finishes. On multicore targets, use `#[post_init(core = N)]`. use this function to spawn any software or asynchronous tasks 
+
 ## Resource locking
 
 Inside a task, shared resources are accessed through the `shared` proxy and locked to obtain a mutable reference:
