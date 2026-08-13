@@ -6,6 +6,9 @@ This page explains how to create a new RTICX distribution for a target that is n
 
 This repository only maintains the core framework and a small set of reference distributions. New hardware distributions should be developed in their own crates and repositories. They are not merged into the core project.
 
+## Start with template distribution
+Start by copy-pasting the template at `distributions/template-distribution` which contains the initial crate structure and stubs
+
 ## Distribution structure
 
 A distribution consists of two crates:
@@ -28,7 +31,7 @@ my-rticx/
 
 ## Implementing `CorePassBackend`
 
-The macro crate implements `rticx_core::CorePassBackend`. This is the bulk of the target-specific work. Refer to the method table in [Architecture](Distributor-Guide-Architecture) for the full interface.
+The macro crate implements `rticx_core::CorePassBackend`. This is the bulk of the target-specific work.
 
 At minimum, you must implement:
 
@@ -57,17 +60,15 @@ pub fn app(args: TokenStream, input: TokenStream) -> TokenStream {
 
 ## Optional: implementing pass backends
 
-If your distribution uses software tasks, implement `SwPassBackend`:
+If your distribution uses software/async tasks, implement `SwPassBackend`/`AsyncPassBackend`:
 
 ```rust
 impl SwPassBackend for MySwBackend {
-    fn generate_local_pend_fn(&self, empty_body_fn: ItemFn) -> ItemFn {
-        // Fill the local NVIC set-pending function
-    }
+   ...
+}
 
-    fn generate_cross_pend_fn(&self, empty_body_fn: ItemFn) -> Option<ItemFn> {
-        // Fill the cross-core pending function, or None for single-core
-    }
+impl AsyncPassBackend for MySwBackend {
+   ...
 }
 ```
 
@@ -142,26 +143,61 @@ pub fn app(args: TokenStream, input: TokenStream) -> TokenStream {
     builder.build_rtic_macro(args, input)
 }
 ```
-
-### Re-export the same features from the library crate
-
-The user-facing library crate should mirror the macro crate features so users can enable them from their own `Cargo.toml`:
-
-```toml
-[dependencies]
-rticx-macro = { path = "my-rticx-macro" }
-
-[features]
-swtasks = ["rticx-macro/swtasks"]
-autoassign = ["rticx-macro/autoassign"]
-```
-
-A pass is considered optional if the core RTICX syntax (`#[app]`, `#[init]`, `#[idle]`, `#[shared]`, `#[task]`) works correctly without it. Mandatory passes can be registered unconditionally.
-
 ## Single-core vs multicore
 
 - For single-core targets, implement only the core backend and ignore cross-core features.
 - For multicore targets, you need to handle core entry points and cross-core dispatch.
+
+## Async tasks: atomics and critical sections
+
+If your distribution enables the `rticx-async-pass` (`#[async_task]`), the
+generated code depends on `rticx-async`, which uses two synchronization
+primitives:
+
+- **Atomics** via `portable-atomic` — the executor slot's `running`/`pending`
+  flags and the slot-pointer indirection.
+- **Critical sections** via `critical-section` — the channel queues, wait
+  queues, waker registration, and the `make_channel!` one-shot guard.
+
+These are correct only if the distribution configures the target support.
+
+### Targets without native atomics
+
+On targets without native atomic instructions (Cortex-M0/M0+ / ARMv6-M, RISC-V
+without the "A" extension), enable the `rticx-async` feature
+`atomic-critical-section` so `portable-atomic` emulates atomics inside a
+critical section:
+
+```toml
+[features]
+async = [
+    "dep:rticx-async",
+    "rticx-async/atomic-critical-section",
+]
+```
+
+### Critical-section backend
+
+The `critical-section` crate needs exactly one backend linked in. It is the same
+backend your `generate_interrupt_free_fn` uses:
+
+- **Single-core**: interrupt-disable is sufficient (e.g.
+  `cortex-m/critical-section-single-core`,
+  `riscv/critical-section-single-hart`).
+- **Multicore**: interrupt-disable is **not** sufficient. You **must** provide a
+  multicore-aware backend — e.g. enable `rp2040-hal/critical-section-impl`,
+  which implements the backend with the RP2040 hardware spinlocks:
+
+```toml
+[features]
+async = [
+    "dep:rticx-async",
+    "rticx-async/atomic-critical-section",
+    "rp2040-hal/critical-section-impl",
+]
+```
+
+See `rticx-rp2040/Cargo.toml` for the reference configuration.
 
 ## Validation and debugging
 
@@ -176,9 +212,9 @@ debug_expand = ["rticx-core/debug_expand"]
 
 Study the existing reference distributions for concrete examples:
 
+- `rticx-cortex-m` — Cortex-M single core distribution (ARMv6M/ARMv7M).
+- `rticx-riscv` — RISCV single core distribution (SLIC/ESP32C3/ESP32C6).
 - `rticx-rp2040` — dual-core Cortex-M0+ with software tasks.
-- `rticx-hippo` — single-core RISC-V with threshold-based locking.
-- `rticx-atalanta` — single-core RISC-V.
 
 ## Next steps
 

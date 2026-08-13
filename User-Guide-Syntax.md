@@ -204,6 +204,8 @@ Async tasks provide `async fn` / `.await` support in RTICX. Each async task has 
 
 Async tasks require the **`async`** distribution feature and the **`rticx-async`** crate in your dependencies.
 
+> `rticx-async` uses atomics and critical sections. On targets without native atomics the distribution enables the `atomic-critical-section` fallback, and multicore targets must use a spinlock-based critical-section backend (e.g. the RP2040 hardware spinlocks). See [Multicore Architecture & Design Decisions](Multicore-Architecture-and-Design-Decisions).
+
 ### Syntax
 
 ```

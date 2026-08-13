@@ -230,6 +230,6 @@ simpler, faster, and keeps the SPSC queue as the single source of truth.
 |-----------|-----------|-----------|
 | `rticx-spsc` Queue | SIO FIFO ISR acts as sequencing barrier | Writes happen before interrupt delivery; no CPU-level atomics needed |
 | `cross_core::pend_irq` | SIO FIFO + priority-0 SIO ISR forwards to NVIC | NVIC is per-core; FIFO is the only cross-core doorbell on RP2040 |
-| `ExecSlot` (async runtime) | `AtomicBool` with `AcqRel`/`Release` | Lock-free; `set_pending` called from any core, `poll` called from owning core |
+| `ExecSlot` (async runtime) | `AtomicBool` via `portable-atomic` (`AcqRel`/`Release`) | Emulated inside a critical section on M0+ (no native atomics); `set_pending` called from any core, `poll` called from owning core |
 | `Channel` (async runtime) | `critical_section::with()` (spinlock on RP2040) + `SeqCst` fences | Simpler than lock-free; critical sections are short (pointer swaps) |
 | Waker pend | Runtime core-ID check → local NVIC or SIO FIFO | Avoids FIFO contention for same-core wake; correct for cross-core wake |
