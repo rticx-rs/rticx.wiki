@@ -6,8 +6,8 @@ This page explains how to create a new RTICX distribution for a target that is n
 
 This repository only maintains the core framework and a small set of reference distributions. New hardware distributions should be developed in their own crates and repositories. They are not merged into the core project.
 
-## Start with template distribution
-Start by copy-pasting the template at `distributions/template-distribution` which contains the initial crate structure and stubs
+## Start from a reference distribution
+Start by copy-pasting one of the reference distributions — `rticx-cortex-m` for single-core Cortex-M targets or `rticx-riscv` for RISC-V targets — as a working starting point for the crate structure and backend traits.
 
 ## Distribution structure
 

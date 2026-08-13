@@ -9,7 +9,6 @@ This page lists the reference distributions maintained in this repository. New d
 | `rticx-rp2040` | `distributions/rticx-rp2040/` | Raspberry Pi Pico / RP2040 dual-core Cortex-M0+ | `autoassign`, `swtasks` | Single binary; starts core 1 from `post_init`. |
 | `rticx-hippo` | `distributions/rticx-hippo/` | Single-core RISC-V Hippomenes MCU | `deadline-pass` | Uses threshold-based (`mintthresh`) locking. |
 | `rticx-atalanta` | `distributions/rticx-atalanta/` | Single-core RISC-V Atalanta MCU | `deadline-pass` | |
-| `distribution-template` | `distributions/distribution-template/` | Reference / template | — | Conceptual starting point for new distributions; not expected to compile. |
 
 ## Feature descriptions
 
