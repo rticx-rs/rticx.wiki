@@ -34,13 +34,60 @@ Fields of `SharedResources` are accessed inside tasks via `self.shared().name` a
 
 ```rust
 #[init]
-fn system_init() -> SharedResources {
+fn system_init() -> (SharedResources, TaskInits) {
     // setup code
-    SharedResources { alarm, led }
+    (
+        SharedResources { alarm, led },
+        TaskInits { blink: Blinker::new(led_pin), worker: Worker },
+    )
 }
 ```
 
-The `init` function runs once at startup and returns the initial shared resources. On multicore targets, use `#[init(core = N)]`.
+The `init` function runs once at startup and returns a tuple of the initial shared resources and a `TaskInits` struct holding one value per user task (see [TaskInits](#taskinits)). On multicore targets, use `#[init(core = N)]`; the `TaskInits` type is then named `TaskInitsCoreN` and holds the tasks of that core only. Applications without `#[shared]` return `TaskInits` only from #[init].
+
+## TaskInits
+
+Every task you define (`#[task]`, `#[sw_task]`, `#[async_task]` and `#[idle]`) must be constructed by you and returned from `#[init]` inside the generated `TaskInits` struct
+
+```rust
+#[init]
+fn system_init() -> (Shared, TaskInits) {
+    // ...
+    (
+        Shared { counter: 0 },
+        TaskInits {
+            tick: Tick,                                  // unit struct constructed inline
+            blinker: Blinker::new((led, alarm)),         // helper function you write yourself
+            my_idle_task: MyIdleTask { count: 0 },       // struct literal
+        },
+    )
+}
+```
+
+Construction helpers are plain inherent methods on the task structs, so you are free to give them any shape you like:
+
+```rust
+impl Blinker {
+    pub fn new(led: LedPin, alarm: Alarm0) -> Self {
+        Self { is_high: false, led, alarm }
+    }
+}
+```
+
+Task construction happens during `#[init]`, before tasks can be spawned — use `#[post_init]` for any startup spawns.
+
+### `init = generated` (reduce TaskInits boilerplate)
+
+A task marked with `init = generated` is **excluded** from `TaskInits` and is constructed by the framework itself at boot as a unit literal:
+
+```rust
+#[task(binds = TIMER_IRQ_0, priority = 1, init = generated)]
+struct Tick;
+
+impl RticTask for Tick {
+    fn exec(&mut self) { /* ... */ }
+}
+```
 
 ## Idle: `#[idle]`
 
@@ -48,14 +95,13 @@ The `init` function runs once at startup and returns the initial shared resource
 #[idle]
 struct MyIdleTask;
 impl RticIdleTask for MyIdleTask {
-    fn init() -> Self { Self }
     fn exec(&mut self) -> ! {
         loop { /* low-power or background work */ }
     }
 }
 ```
 
-On multicore targets, use `#[idle(core = N)]`.
+Custom idle tasks are constructed through `TaskInits` like any other task. On multicore targets, use `#[idle(core = N)]`.
 
 ## Hardware tasks: `#[task(...)]`
 
@@ -63,7 +109,6 @@ On multicore targets, use `#[idle(core = N)]`.
 #[task(binds = TIMER_IRQ_0, priority = 3, shared = [alarm, led])]
 struct MyTask;
 impl RticTask for MyTask {
-    fn init() -> Self { Self }
     fn exec(&mut self) { /* handler code */ }
 }
 ```
@@ -72,6 +117,7 @@ impl RticTask for MyTask {
 - `priority = N` — task priority. Higher values preempt lower values.
 - `shared = [...]` — list of shared resource fields this task accesses.
 - `core = N` — on multicore targets, the core on which the interrupt lives.
+- `init = generated` — see [TaskInits](#taskinits).
 
 ## Task priorities
 
@@ -108,7 +154,6 @@ Software tasks are provided by the `rticx-sw-pass` compilation pass. They are tr
 struct MySwTask;
 impl RticSwTask for MySwTask {
     type SpawnInput = u16;
-    fn init() -> Self { Self }
     fn exec(&mut self, input: u16) { /* handler code */ }
 }
 ```
@@ -211,7 +256,6 @@ Cross-core tasks are software/async tasks where one core produces (spawns) and a
 struct Core0Task;
 impl RticSwTask for Core0Task {
     type SpawnInput = u32;
-    fn init() -> Self { Self }
     fn exec(&mut self, input: u32) { /* runs on core 0 */ }
 }
 ```
@@ -260,16 +304,14 @@ struct Worker {
 }
 
 impl RticAsyncTask for Worker {
-    type InitArgs = Self;           // late-init via TaskInits
     type SpawnInput = ();           // input type for exec
-    fn init(s: Self::InitArgs) -> Self { s }
     async fn exec(&mut self, input: Self::SpawnInput) { ... }
 }
 ```
 
 ### Input queue capacity
 
-Like software tasks, async tasks own an input queue whose size is controlled by `capacity = N` 
+Like software tasks, async tasks own an input queue whose size is controlled by `capacity = N`
 
 ### Channels
 
@@ -302,9 +344,7 @@ Setting `priority = 0` assigns the task to the **idle executor** — a framework
 #[async_task(priority = 0)]
 struct Background;
 impl RticAsyncTask for Background {
-    type InitArgs = ();
     type SpawnInput = ();
-    fn init(_: Self::InitArgs) -> Self { Self }
     async fn exec(&mut self, _input: ()) {
         loop {
             do_background_work().await;
