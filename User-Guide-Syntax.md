@@ -73,6 +73,32 @@ impl RticTask for MyTask {
 - `shared = [...]` — list of shared resource fields this task accesses.
 - `core = N` — on multicore targets, the core on which the interrupt lives.
 
+## Task priorities
+
+Task priorities are **logical** values and always increase with urgency:
+
+- `0` — the **idle** (disabled) priority. Reserved for the `#[idle]` task and
+  priority-0 async tasks; interrupt-driven tasks cannot use it.
+- `1` and above — increasing urgency. A task at priority `N` preempts any task
+  at a priority lower than `N`.
+
+If you omit `priority = N`, the task is assigned priority `1`.
+
+These logical values are *not* the raw hardware values. Each distribution
+converts them to the target's hardware encoding when it programs the interrupt
+controller (see
+[Writing Distributions](Distributor-Guide-Writing-Distributions)):
+
+- **Cortex-M / ARM** — hardware priority numbering is reversed: hardware value
+  `0` is the *highest* urgency. The distribution maps a logical priority `N` to
+  the corresponding hardware value (applying `NVIC_PRIO_BITS` shifting), so a
+  larger logical number still means higher urgency.
+- **RISC-V** — the hardware priority matches the logical value directly: a
+  larger number is higher urgency, exactly as the user specifies.
+
+The valid range of priorities is target-specific (e.g. bounded by the number of
+NVIC priority bits on Cortex-M, or the CLIC/SLIC threshold width on RISC-V).
+
 ## Software tasks: `#[sw_task(...)]`
 
 Software tasks are provided by the `rticx-sw-pass` compilation pass. They are triggered by other tasks via message queues instead of direct interrupts.

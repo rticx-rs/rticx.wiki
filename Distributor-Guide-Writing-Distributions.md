@@ -40,8 +40,34 @@ At minimum, you must implement:
 - `wrap_task_execution` — how a task body is wrapped in an interrupt handler.
 - `post_init` — code after initialization.
 - `entry_name`, `entry_attrs` — entry point naming and attributes.
-- `default_task_priority` — fallback task priority.
 - `generate_interrupt_free_fn` — the global critical-section function.
+
+### Priority conversion in `post_init`
+
+Task priorities flowing through the framework are **logical** values: `0` is
+the idle/disabled priority and larger values mean higher urgency. They are
+*not* hardware values. Your `post_init` implementation must convert each
+logical priority to the target's hardware encoding **before** programming the
+interrupt controller.
+
+`post_init` receives the used interrupts and their logical priorities via
+`app_analysis.used_irqs` (a list of `(irq_name, priority)` pairs). For each
+entry, convert `priority` and then configure the controller (set the
+NVIC/CLIC/SLIC priority and unmask the interrupt):
+
+- **Cortex-M / ARM** — hardware priority numbering is reversed: hardware value
+  `0` is the highest urgency. Convert with a helper such as `cortex_logical2hw`
+  (see `rticx-cortex-m/src/export.rs`), which maps logical priority `N` to
+  `(1 << nvic_prio_bits) - N`, shifted into the high bits. Also validate that
+  `N` fits within the device's priority bits.
+- **RISC-V** — the hardware priority equals the logical value directly: write
+  the logical value as-is to the threshold/priority register (no reversal),
+  while still clamping/validating against the target's supported range.
+
+Apply the same conversion anywhere else a priority is handed to hardware, e.g.
+in `wrap_task_execution` and `generate_resource_proxy_lock_impl` — the ceiling
+used for SRP locking must use the same hardware encoding as the interrupt
+controller.
 
 ## Assembling the macro with `RticMacroBuilder`
 

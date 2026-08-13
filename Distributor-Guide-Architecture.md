@@ -55,7 +55,6 @@ To keep `rticx-core` target-agnostic, the actual hardware-specific code generati
 | `populate_idle_loop()` | Custom body for the default idle loop. |
 | `generate_interrupt_free_fn(...)` | Implement the global critical-section function. |
 | `pre_codegen_validation(...)` | Target-specific validation before codegen. |
-| `default_task_priority()` | Fallback priority when omitted. |
 | `entry_attrs()` | Attributes injected onto entry points. |
 | `task_attrs(...)` | Attributes injected onto task interrupt handlers. |
 
