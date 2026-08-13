@@ -104,7 +104,7 @@ NVIC priority bits on Cortex-M, or the CLIC/SLIC threshold width on RISC-V).
 Software tasks are provided by the `rticx-sw-pass` compilation pass. They are triggered by other tasks via message queues instead of direct interrupts.
 
 ```rust
-#[sw_task(priority = 2, shared = [led], spawn_by = 0, core = 0)]
+#[sw_task(priority = 2, shared = [led], capacity = 4, spawn_by = 0, core = 0)]
 struct MySwTask;
 impl RticSwTask for MySwTask {
     type SpawnInput = u16;
@@ -117,6 +117,14 @@ impl RticSwTask for MySwTask {
 - `shared = [...]` — shared resources this task accesses.
 - `core = N` — the core on which this task executes.
 - `spawn_by = N` — the only core allowed to spawn this task. If omitted, any core may spawn it.
+- `capacity = N` — size of the task's input queue: the number of pending spawns it can hold. Defaults to `1`.
+
+### Input queue capacity
+
+Each software task owns an input queue that buffers the values passed to `spawn`/`spawn_from` until the task's dispatcher runs.
+
+- Increasing `capacity` lets the task be spawned several times back-to-back — e.g. from a higher-priority task or tasks (several producers) without losing inputs. Buffered inputs are processed **in FIFO order**, one per dispatch.
+- When the queue is full, `spawn` returns `Err(input)`.
 
 ### Spawning software tasks
 
@@ -246,7 +254,7 @@ Async tasks require the **`async`** distribution feature and the **`rticx-async`
 ### Syntax
 
 ```
-#[async_task(priority = 2, shared = [counter])]     // core and spawn_by optional
+#[async_task(priority = 2, shared = [counter], capacity = 4)]     // core and spawn_by optional
 struct Worker {
     rx: Receiver<'static, u32, 4>,
 }
@@ -258,6 +266,10 @@ impl RticAsyncTask for Worker {
     async fn exec(&mut self, input: Self::SpawnInput) { ... }
 }
 ```
+
+### Input queue capacity
+
+Like software tasks, async tasks own an input queue whose size is controlled by `capacity = N` 
 
 ### Channels
 
@@ -276,7 +288,7 @@ The `make_channel!` macro creates a channel backed by static memory, returning `
 ```rust
 let _ = Worker::spawn(input);                       // same core → Result<(), Input>
 let _ = Worker::spawn_from(core_token, input);      // cross-core (spawn_by)
-// Ok(()) on success, Err(input) if the task is already running
+// Ok(()) on success, Err(input) if the task's input queue is full
 // Err(input) if called from #[init] (tasks not yet initialized)
 ```
 
