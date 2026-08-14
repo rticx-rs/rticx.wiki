@@ -145,12 +145,12 @@ The core compilation pass provided by `rticx-core` is always required and is not
 ```toml
 [dependencies]
 rticx-core = { path = "../rticx-core" }
-rticx-sw-pass = { path = "../rticx-sw-pass", optional = true, features = ["proc-macro"] }
-rticx-auto-assign = { path = "../rticx-auto-assign", optional = true }
+rticx-sw-pass = { path = "../rticx-sw-pass", optional = true }
+rticx-async-pass = { path = "../rticx-sw-pass", optional = true }
 
 [features]
+async = ["rticx-sw-pass"]
 swtasks = ["rticx-sw-pass"]
-autoassign = ["rticx-auto-assign"]
 ```
 
 ### Example conditional registration in the proc macro
