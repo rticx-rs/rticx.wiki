@@ -7,8 +7,7 @@ This page lists the reference distributions maintained in this repository. New d
 | `rticx-cortex-m` | `distributions/rticx-cortex-m/` | Single-core Cortex-M (armv6-m and armv7-m and above) | `swtasks` (default), `armv6m` | BASEPRI locking by default; `armv6m` feature switches to interrupt source masking. |
 | `rticx-riscv` | `distributions/rticx-riscv/` | Single-core riscv with generic SLIC interrupt controller/ esp32c3/ esp32c6 | See README.md of the distro | - |
 | `rticx-rp2040` | `distributions/rticx-rp2040/` | Raspberry Pi Pico / RP2040 dual-core Cortex-M0+ | `autoassign`, `swtasks` | Single binary; starts core 1 from `post_init`. |
-| `rticx-hippo` | `distributions/rticx-hippo/` | Single-core RISC-V Hippomenes MCU | `deadline-pass` | Uses threshold-based (`mintthresh`) locking. |
-| `rticx-atalanta` | `distributions/rticx-atalanta/` | Single-core RISC-V Atalanta MCU | `deadline-pass` | |
+
 
 ## Feature descriptions
 
