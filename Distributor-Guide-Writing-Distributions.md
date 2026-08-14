@@ -145,13 +145,31 @@ The core compilation pass provided by `rticx-core` is always required and is not
 ```toml
 [dependencies]
 rticx-core = { path = "../rticx-core" }
-rticx-sw-pass = { path = "../rticx-sw-pass", optional = true }
-rticx-async-pass = { path = "../rticx-sw-pass", optional = true }
+rticx-sw-pass = { path = "../rticx-sw-pass" }
+rticx-async-pass = { path = "../rticx-async-pass" }
 
 [features]
-async = ["rticx-sw-pass"]
-swtasks = ["rticx-sw-pass"]
+swtasks = []
+async = []
 ```
+
+### Making `swtasks` and `async` mutually exclusive
+
+The software-tasks pass and the async-tasks pass are **not designed to coexist in a
+single build**: both use the dispatchers attribute to generate their own dispatcher tasks, so running both over the same application would produce conflicting code. Any distribution that offers both passes must therefore make the two features mutually exclusive.
+
+Cargo has no built-in mutually-exclusive feature mechanism, so enforce it with a
+`compile_error!` guard in **both** the library crate and the macro crate:
+
+```rust
+#[cfg(all(feature = "swtasks", feature = "async"))]
+compile_error!(
+    "the `swtasks` and `async` features are mutually exclusive; enable at most one"
+);
+```
+
+The reference distributions (`rticx-cortex-m`, `rticx-riscv`, `rticx-rp2040`) all
+enforce this in their `src/lib.rs`.
 
 ### Example conditional registration in the proc macro
 
@@ -160,11 +178,13 @@ swtasks = ["rticx-sw-pass"]
 pub fn app(args: TokenStream, input: TokenStream) -> TokenStream {
     let mut builder = RticMacroBuilder::new(MyBackend);
 
-    #[cfg(feature = "swtasks")]
-    builder.bind_pre_core_pass(rticx_sw_pass::SoftwarePass::new(MySwBackend));
+    if cfg!(feature = "swtasks") {
+      builder.bind_pre_core_pass(rticx_sw_pass::SoftwarePass::new(MySwBackend));
+    }
 
-    #[cfg(feature = "autoassign")]
-    builder.bind_pre_core_pass(rticx_auto_assign::AutoAssignPass);
+    if cfg!(feature = "autoassign"){
+      builder.bind_pre_core_pass(rticx_auto_assign::AutoAssignPass);
+    }
 
     builder.build_rtic_macro(args, input)
 }
