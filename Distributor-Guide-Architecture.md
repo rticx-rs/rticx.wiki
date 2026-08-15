@@ -64,6 +64,8 @@ A compilation pass is a crate that implements `RticPass`:
 
 ```rust
 pub trait RticPass {
+    fn subscribe(&mut self, info_bus: InfoBus);
+
     fn run_pass(
         &self,
         args: TokenStream2,
@@ -71,18 +73,18 @@ pub trait RticPass {
     ) -> syn::Result<(TokenStream2, ItemMod)>;
 
     fn pass_name(&self) -> &str;
+
+    fn main_injection(&self, point: &MainInjectionPoint) -> Option<TokenStream2> {
+        None
+    }
 }
 ```
 
-Passes are pure syntax-to-syntax transformations. They receive the macro arguments and the annotated module, transform them, and return the updated pair. Passes are registered with `RticMacroBuilder` either before or after the core pass.
+Passes are pure syntax-to-syntax transformations. They receive the macro arguments and the annotated module, transform them, and return the updated pair. Passes are registered with `RticMacroBuilder`: they run before the core pass parses the module.
 
 ### Pre-core passes
 
 Run before the module is parsed by `rticx-core`. They are used to transform high-level syntax into the core RTICX syntax that the core pass understands. For example, the software-tasks pass converts `#[sw_task]` and `spawn` calls into hardware tasks and dispatcher queues.
-
-### Post-core passes
-
-Run after the core code generation. They can inspect or augment the generated output.
 
 ## `RticMacroBuilder` pipeline
 
@@ -97,14 +99,15 @@ let tokens = builder.build_rtic_macro(args, input);
 
 The pipeline order inside `build_rtic_macro` is:
 
-1. Reset the default task priority from the backend.
-2. Run pre-core passes in insertion order.
-3. Parse the module with `App::parse(args, app_mod)`.
-4. Run SRP analysis.
-5. Call `CorePassBackend::pre_codegen_validation`.
-6. Run code generation via `CodeGen::new(core_backend, &parsed_app, &analysis).run()`.
-7. Run post-core passes in insertion order.
-8. If `debug_expand` is enabled, write the expansion to `examples/{binary_name}_expanded.rs`.
+1. Subscribe the core backend to the `InfoBus`.
+2. Subscribe and run each pre-core pass in insertion order. Each pass may strip the `#[app]` arguments it consumes from the `args` it returns (e.g. `dispatchers`), and may publish entries to the `InfoBus`.
+3. Parse the module with `App::parse(args, app_mod)`; leftover `#[app]` arguments produce warnings in the generated code.
+4. Publish `rticx_core::App` to the `InfoBus`.
+5. Run SRP analysis; publish `rticx_core::Analysis`.
+6. Call `CorePassBackend::pre_codegen_validation`.
+7. Collect `main_injection` tokens from every pass for each `MainInjectionPoint`.
+8. Run code generation via `CodeGen`.
+9. If `debug_expand` is enabled, write the expansion to `examples/{binary_name}_expanded.rs`.
 
 ## Core compilation pass
 TBA

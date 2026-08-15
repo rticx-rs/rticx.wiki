@@ -51,9 +51,9 @@ logical priority to the target's hardware encoding **before** programming the
 interrupt controller.
 
 `post_init` receives the used interrupts and their logical priorities via
-`app_analysis.used_irqs` (a list of `(irq_name, priority)` pairs). For each
-entry, convert `priority` and then configure the controller (set the
-NVIC/CLIC/SLIC priority and unmask the interrupt):
+`app_analysis.used_irqs`, a list of `UsedIrq` structs with `name` and
+`priority` fields. For each entry, convert `priority` and then configure the
+controller (set the NVIC/CLIC/SLIC priority and unmask the interrupt):
 
 - **Cortex-M / ARM** — hardware priority numbering is reversed: hardware value
   `0` is the highest urgency. Convert with a helper such as `cortex_logical2hw`
