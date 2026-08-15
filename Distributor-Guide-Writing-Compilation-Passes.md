@@ -231,6 +231,9 @@ impl RticPass for MyPass {
 
 Because passes are pure syntax transformers, you can test them by feeding them a parsed `ItemMod` and asserting on the output. For passes that change the module items, you can also write `trybuild`-style compilation tests as distribution examples.
 
+For interactive debugging, use `rticx-expand` to snapshot the module after
+every pipeline stage. See [Debugging and Inspection](User-Guide-Debugging-and-Inspection) fore more details.
+
 ## Next steps
 
 - [Writing Distributions](Distributor-Guide-Writing-Distributions) — plug your pass into a distribution.

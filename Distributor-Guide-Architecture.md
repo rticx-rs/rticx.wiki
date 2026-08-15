@@ -14,7 +14,7 @@ This page describes the modular architecture of RTICX and how the core framework
 │  Distribution                               │
 │  - RticMacroBuilder                         │
 │  - CorePassBackend impl                     │
-│  - Selected passes (pre/post core)          │
+│  - Selected passes                          │
 └──────────────────┬──────────────────────────┘
                    │
 ┌──────────────────▼──────────────────────────┐
@@ -106,8 +106,7 @@ The pipeline order inside `build_rtic_macro` is:
 5. Run SRP analysis; publish `rticx_core::Analysis`.
 6. Call `CorePassBackend::pre_codegen_validation`.
 7. Collect `main_injection` tokens from every pass for each `MainInjectionPoint`.
-8. Run code generation via `CodeGen`.
-9. If `debug_expand` is enabled, write the expansion to `examples/{binary_name}_expanded.rs`.
+8. Run code generation via `rticx_core::CodeGen`.
 
 ## Core compilation pass
 TBA
@@ -132,7 +131,7 @@ RTICX supports multicore targets while preserving SRP guarantees through the fol
 
 - In some distributions, asynchronous channels (`async` feature) can also be used as another means of cross-core communication if the distribution implements additional bindings (described at a later stage).
 
-- RTICX is a single-binary multicore framework: all cores share the same address space and execute from a single firmware image. Multi-binary scenarios (separate firmware per core) fall outside RTICX's syntax scope. For those use cases, users create independent single-core RTICX projects — one per core — and the distribution can optionally provide IPC primitives or syntax extensions to bridge them. RTICX's modular design makes this possible without changes to the core framework.
+- RTICX is a single-binary multicore framework: all cores share the same address space and execute from a single firmware image. Multi-binary scenarios (separate firmware per core) fall outside RTICX's syntax scope. For those use cases, users create independent single-core or single-binary multicore RTICX projects — one per core/or per set of homogenous cores — and the distribution can optionally provide IPC primitives or syntax extensions to bridge them. RTICX's modular design makes this possible without changes to the core framework.
 
 The core compilation pass generates per-core entry points, interrupt handlers, and shared resource proxies. The backend decides:
 

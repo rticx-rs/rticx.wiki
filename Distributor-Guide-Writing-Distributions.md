@@ -247,12 +247,8 @@ See `rticx-rp2040/Cargo.toml` for the reference configuration.
 
 ## Validation and debugging
 
-Use the `debug_expand` feature of `rticx-core` to write the expanded macro output to `examples/{binary_name}_expanded.rs`:
-
-```toml
-[features]
-debug_expand = ["rticx-core/debug_expand"]
-```
+Use the [`rticx-expand`](User-Guide-Debugging-and-Inspection) cargo tool to
+inspect the code your distribution generates, and to debug your compilation passes.
 
 ## Reference distributions
 

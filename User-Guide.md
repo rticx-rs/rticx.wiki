@@ -20,3 +20,4 @@ RTICX is a Rust framework for building event-driven, real-time embedded applicat
 - [Getting Started](User-Guide-Getting-Started) — build your first RTICX application.
 - [Syntax Reference](User-Guide-Syntax) — learn the RTICX attributes supported by the core and software-task passes.
 - [Supported Distributions](User-Guide-Supported-Distributions) — pick the right distribution for your target hardware.
+- [Debugging and Inspection](User-Guide-Debugging-and-Inspection) — expand applications into plain Rust for GDB stepping and security vetting.

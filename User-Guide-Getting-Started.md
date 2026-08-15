@@ -73,3 +73,4 @@ SUCCESS: 4 spawns completed
 
 - Read the [Syntax Reference](User-Guide-Syntax) to learn the supported attributes.
 - Check the [Supported Distributions](User-Guide-Supported-Distributions) page for feature flags and target details.
+- Use [Debugging and Inspection](User-Guide-Debugging-and-Inspection) (`cargo rticx-expand`) to step through the generated code in GDB.
