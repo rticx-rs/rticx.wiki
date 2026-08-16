@@ -411,7 +411,7 @@ impl RticAsyncTask for Periodic {
 
 The full `rtic-monotonics` API works as usual: `Mono::now()`, `Mono::spawn_after(dur, future)`, `Mono::spawn_at(instant, future)`, and the `.millis()`/`.secs()` duration constructors from the prelude.
 
-See the `async_ping_pong`, `async_prio0`, and `async_queue_depth` examples in `distributions/rticx-cortex-m/example-apps/armv7m-app/`.
+See the `async_ping_pong`, `async_prio0`, and `async_queue_depth` examples in `distributions/rticx-cortex-m/examples-apps/`.
 
 ## Other officially supported passes
 

@@ -41,11 +41,11 @@ make qemu-armv7m   # BASEPRI locking only
 make qemu-armv6m   # interrupt source masking only
 ```
 
-The examples are located in `distributions/rticx-cortex-m/example-apps`. You modify them, rebuild and run on qemu:
+The examples are located in `distributions/rticx-cortex-m/examples-apps`. You modify them, rebuild and run on qemu:
 
 ```bash
-cd distributions/rticx-cortex-m/example-apps/armv7m-app && cargo run --example hello_rtic
-cd distributions/rticx-cortex-m/example-apps/armv6m-app && cargo run --example hello_rtic
+cd distributions/rticx-cortex-m/examples-apps && cargo run --target thumbv7m-none-eabi --example hello_rtic
+cd distributions/rticx-cortex-m/examples-apps && cargo run --target thumbv6m-none-eabi --example hello_rtic
 ```
 
 
