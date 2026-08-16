@@ -361,6 +361,58 @@ impl RticAsyncTask for Background {
 
 Every async priority group needs a dispatcher IRQ listed in `dispatchers = [...]` (one per priority level). Dispatchers are hardware tasks bound to the listed IRQs; they poll all tasks in their priority group and self-pend until all futures complete.
 
+## Monotonic / Timers
+
+RTICX does not provide its own monotonic implementation. Instead, use the existing upstream [`rtic-monotonics`](https://github.com/rtic-rs/rtic/tree/master/rtic-monotonics) crate, which works with RTICX exactly as it does with upstream RTIC.
+
+### Setup
+
+1. Add `rtic-monotonics` to your `Cargo.toml` with the feature matching your timer peripheral:
+
+   ```toml
+   rtic-monotonics = { version = "x.x.x", features = ["cortex-m-systick"] } # for example with rticx-cortex-m distro
+   ```
+
+2. Instantiate the monotonic at the crate root (outside the `#[app]` module), with the interrupt frequency in Hz:
+
+   ```rust
+   use rtic_monotonics::systick::prelude::*;
+   systick_monotonic!(Mono, 1000);
+   ```
+
+3. Start the timer in `#[init]`:
+
+   ```rust
+   #[init]
+   fn system_init() -> (Shared, TaskInits) {
+       let core = unsafe { cortex_m::Peripherals::steal() };
+       Mono::start(core.SYST, 10_000_000); // 10MHz
+       // ...
+   }
+   ```
+
+### Usage in async tasks
+
+The monotonic is typically used from `#[async_task]`s via `Mono::delay(...).await` (requires the `async` feature):
+
+```rust
+#[async_task(priority = 3, init = generated)]
+struct Periodic;
+impl RticAsyncTask for Periodic {
+    type SpawnInput = u32;
+    async fn exec(&mut self, count: u32) {
+        for _ in 1..=count {
+            // ...
+            Mono::delay(500.millis()).await;
+        }
+    }
+}
+```
+
+The full `rtic-monotonics` API works as usual: `Mono::now()`, `Mono::spawn_after(dur, future)`, `Mono::spawn_at(instant, future)`, and the `.millis()`/`.secs()` duration constructors from the prelude.
+
+See the `async_ping_pong`, `async_prio0`, and `async_queue_depth` examples in `distributions/rticx-cortex-m/example-apps/armv7m-app/`.
+
 ## Other officially supported passes
 
 The following passes are available but may add their own attributes. Detailed syntax for each will be added as the documentation expands:
