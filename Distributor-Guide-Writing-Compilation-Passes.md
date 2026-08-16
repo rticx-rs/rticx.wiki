@@ -28,7 +28,7 @@ pub trait RticPass {
 
     fn pass_name(&self) -> &str;
 
-    fn main_injection(&self, point: &MainInjectionPoint) -> Option<TokenStream2> {
+    fn main_injection(&self, point: &MainInjectionPoint, core: u32) -> Option<TokenStream2> {
         None
     }
 }
@@ -39,7 +39,7 @@ pub trait RticPass {
 - The return value is the transformed `(args, app_mod)`.
 - `pass_name` is used in error messages: errors are wrapped as ``in `<pass_name>` compilation pass: <original error>``, pointing at the user's span.
 - `subscribe` is the only place a pass receives a (clonable) handle to the shared `InfoBus` (see [Using the InfoBus](#using-the-infobus)).
-- `main_injection` lets a pass inject tokens into specific spots of the generated `main()` (`BeforeInit`, `BeforePostInit`, `BeforeIdle`). The core pass calls it after parsing/analysis.
+- `main_injection` lets a pass inject tokens into specific spots of the generated entry functions (`EntryStart`, `BeforeInit`, `BeforePostInit`, `BeforeIdle`). It is called once per injection point **per core** (`core` is the target core index), so passes can target individual cores in multicore apps. The core pass calls it after parsing/analysis.
 
 ## Pass ordering
 

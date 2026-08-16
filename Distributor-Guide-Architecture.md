@@ -74,7 +74,7 @@ pub trait RticPass {
 
     fn pass_name(&self) -> &str;
 
-    fn main_injection(&self, point: &MainInjectionPoint) -> Option<TokenStream2> {
+    fn main_injection(&self, point: &MainInjectionPoint, core: u32) -> Option<TokenStream2> {
         None
     }
 }
@@ -105,7 +105,7 @@ The pipeline order inside `build_rtic_macro` is:
 4. Publish `rticx_core::App` to the `InfoBus`.
 5. Run SRP analysis; publish `rticx_core::Analysis`.
 6. Call `CorePassBackend::pre_codegen_validation`.
-7. Collect `main_injection` tokens from every pass for each `MainInjectionPoint`.
+7. Collect `main_injection` tokens from every pass for each `MainInjectionPoint`, per core.
 8. Run code generation via `rticx_core::CodeGen`.
 
 ## Core compilation pass
