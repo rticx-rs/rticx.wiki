@@ -289,7 +289,7 @@ When `spawn_by == core` (or is omitted), the task is **core-local** and uses `Ta
 Core0Task::spawn_from(Self::current_core(), 42)?;
 ```
 
-`Self::current_core()` returns a zero-sized token (`__rticx__internal__Core1`) that proves at compile time which core is calling `spawn_from`. The token is type-checked against the task's `spawn_by` constraint: attempting to call `spawn_from` from the wrong core is a compile error.
+`Self::current_core()` returns a zero-sized token that proves at compile time which core is calling `spawn_from`. The token is type-checked against the task's `spawn_by` constraint: attempting to call `spawn_from` from the wrong core is a compile error.
 
 #### Dispatcher constraints
 

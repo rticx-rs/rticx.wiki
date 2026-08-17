@@ -216,6 +216,32 @@ Core B: Dispatcher ISR fires (lower priority)
   5. Drain queue, execute task
 ```
 
+### Runtime core check in `spawn`/`spawn_from`
+
+The `Core{N}` spawner token is only a **compile-time** proof: it is a
+zero-sized type whose constructor is generated code, but user code can
+fabricate one from safe code anywhere (e.g. `Core0Task::current_core()`
+called from a core-1 context, or from a user function outside the `#[app]`
+module). Compile-time checks alone cannot prevent wrong-core spawning.
+
+To close this hole, the software/async task passes inject a **runtime core
+check** into every generated `spawn`/`spawn_from` when the distribution
+backend provides a `current_core_id` expression:
+
+```rust
+// generated at the top of spawn_from:
+if <current_core_id> != <spawn_by> {
+    return Err(Some(input));
+}
+```
+
+On the RP2040 the expression reads the `cpuid` register of the executing
+core (`(*rp2040_hal::pac::SIO::PTR).cpuid().read()`), which no user code can
+forge. A spawn therefore only succeeds when the caller genuinely executes on
+the configured core (`spawn_by` for `spawn_from`, the task's own `core` for
+`spawn`). Distributions that do not implement the hook (e.g. single-core
+targets) simply skip the check.
+
 ### Design choice: why not use the SIO FIFO for data
 
 The SIO FIFO could theoretically carry data payloads, but this would require
