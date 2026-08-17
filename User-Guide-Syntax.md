@@ -173,10 +173,27 @@ Each software task owns an input queue that buffers the values passed to `spawn`
 
 ### Spawning software tasks
 
-- `MySwTask::spawn(value)`: spawn from the same core.
-- `MySwTask::spawn_from(core, value)`: spawn from another core, when allowed.
+```rust
+let _ = MySwTask::spawn(value);
+```
 
-**Spawning from `#[init]` always returns `Err(input)`**. Use `#[post_init]` to spawn initial tasks.
+**Spawning from `#[init]` always returns `Err(input)`**. Use `#[post_init]`, the exec() function in #[idle] or any other #[*task] to spawn tasks.
+
+### Software tasks are deferred work, not function calls
+
+A software task is **not** a function call: `spawn()` does not run `exec` synchronously at the call site. It enqueues a message and returns as soon as the value is accepted (or `Err(input)` if the queue is full). The task body runs later, on the dispatcher interrupt of the task's priority level. The only exception is if the spawned task's priority is higher than the context it was spawned from.
+
+Execution is therefore not guaranteed to be immediate:
+
+- **Priority determines how soon the task runs.** A spawned task is serviced by the dispatcher of its own priority level, so it only runs when the CPU is available at that priority: higher-priority tasks and the task that spawned it preempt it; lower-priority activity does not delay it. The dispatcher of a higher-priority group runs whenever it is pending, which is why `spawn` from a high-priority context can delay a lower-priority software task indefinitely until that context finishes.
+- **The dispatcher pipeline is FIFO.** All software tasks belonging to the same dispatcher (same priority level, same core) form a queue and execute **in spawn order**, one at a time, each run to completion. A task that runs for a long time delays the dispatcher, and thereby **starves the other software tasks behind it in the queue** (and delays any of their pending spawns).
+- A higher-priority dispatcher preempts a lower-priority one mid-task; the preempted task resumes only when the higher-priority pipeline drains.
+
+Consequences for design:
+
+- Use software tasks for **deferred work**: offload computation from an interrupt context, or delay work to a moment where priority/locking constraints are relaxed.
+- Because any task in a dispatcher pipeline can starve the others, `exec` should be **short and bounded**. Long-running or potentially unbounded processing belongs in the idle task, in a dedicated priority level, or in an async task.
+- Choose `priority` deliberately: it buys preemption against lower-priority work, but everything below that priority takes the cost, and tasks at the same priority must share their dispatcher.
 
 
 ## Post Init: `#[post_init]`
@@ -361,6 +378,50 @@ impl RticAsyncTask for Background {
 
 Every async priority group needs a dispatcher IRQ listed in `dispatchers = [...]` (one per priority level). Dispatchers are hardware tasks bound to the listed IRQs; they poll all tasks in their priority group and self-pend until all futures complete.
 
+## Software tasks vs. async tasks: choosing between the two
+
+This section compares the two kinds of software tasks supported by RTICX: lightweight `#[sw_task]`s (from `rticx-sw-pass`) and `#[async_task]`s (from `rticx-async-pass`). Both are triggered by other tasks via message queues instead of direct interrupts, and both must be spawned to run, but their execution model (and their cost) differ significantly.
+
+### Execution model
+
+- A `#[sw_task]` is a plain synchronous function: `fn exec(&mut self, input)`. Each dispatch runs it start-to-finish on the dispatcher interrupt, exactly like a hardware task that receives its inputs through a queue.
+- An `#[async_task]` is an `async fn exec(...)`. Spawning stores a future in memory; an executor polls the future on the dispatcher interrupt until it completes. The future can suspend itself at `.await` points (channels, timers, other futures) and resume later, spanning many dispatcher runs.
+
+### Overhead and memory footprint
+
+**Lightweight software tasks:**
+
+- `spawn` is a single push into the task's SPSC input queue.
+- Memory use is one queue slot per `capacity` entry plus the task struct — no heap, no executor, no waker machinery.
+- Stack usage is deterministic and constant, identical to a hardware task.
+
+**Async tasks:**
+
+- Each pending spawn materializes the task's future: the full state machine containing every local variable live across `.await` points.
+- Each priority group needs an executor loop with waker machinery, and `rticx-async` relies on atomics and critical sections (see [Multicore Architecture & Design Decisions](Multicore-Architecture-and-Design-Decisions)).
+- Futures and queues live in static memory; the combined footprint is typically much larger than the equivalent synchronous code.
+
+### Side effects
+
+- **Blocking vs. suspension**: a software task runs to completion and cannot wait for anything. An async task can `await` on channels, `Mono::delay(...)`, and other futures, expressing multi-step workflows in a single task that would otherwise need hand-written state machines or chains of spawns.
+- **CPU utilization**: while an async task is suspended at an `.await`, lower-priority tasks get to run; a software task occupies its interrupt context until it returns.
+- **Latency**: software-task spawn-to-run latency is a queue push plus a dispatcher interrupt. Async adds executor polling and waker overhead per spawn, and its latency is also influenced by the other futures sharing the same priority group.
+- **Determinism**: software tasks behave like plain interrupts which makes them easier to reason about and to validate for hard real-time guarantees.
+
+### Feature gating
+
+Neither feature is enabled by default: both are opt-in so each application pays only for what it uses.
+
+| Task kind | Requirement |
+|-----------|-------------|
+| `#[sw_task]` | distribution `swtasks` feature |
+| `#[async_task]` | distribution `async` feature + `rticx-async` in dependencies |
+
+### Which one to choose
+
+- **Hard real-time, high-performance systems** with strict latency and memory budgets: use lightweight `#[sw_task]`s. They have a predictable cost, and a minimal footprint.
+- **Development convenience and complex multi-step workflows** (timers, channel-based communication, sequences of awaits): use `#[async_task]`s. The executor and future machinery cost overhead and memory, but let you write the control flow directly instead of decomposing it into queues and state machines.
+
 ## Monotonic / Timers
 
 RTICX does not provide its own monotonic implementation. Instead, use the existing upstream [`rtic-monotonics`](https://github.com/rtic-rs/rtic/tree/master/rtic-monotonics) crate, which works with RTICX exactly as it does with upstream RTIC.
@@ -413,17 +474,16 @@ The full `rtic-monotonics` API works as usual: `Mono::now()`, `Mono::spawn_after
 
 See the `async_ping_pong`, `async_prio0`, and `async_queue_depth` examples in `distributions/rticx-cortex-m/examples-apps/`.
 
-## Other officially supported passes
+## Other officially supported syntax extensions
 
-The following passes are available but may add their own attributes. Detailed syntax for each will be added as the documentation expands:
+RTICX is design with syntax addons support. A particular distribution may expose more syntax features than the core ones defined above. You will find examples and documentation of the syntax addons in the distributions' or compilation-passes' `README.md`. For instance, the following additional passes are available. 
 
 - `rticx-deadline-pass`: converts `deadline = D` attributes into RTICX priorities.
 - `rticx-auto-assign`: automatically assigns `core = N` based on shared resource usage.
-- `rticx-async-pass`: adds `#[async_task]` with async/await, channels, and executor dispatching (see [Async software tasks](#async-software-tasks-async_task) above).
 
 See the [Supported Distributions](User-Guide-Supported-Distributions) page to know which passes are enabled by each distribution.
 
 ## Next steps
-
+- [Debugging and Inspection](User-Guide-Debugging-and-Inspection)
 - [Supported Distributions](User-Guide-Supported-Distributions): feature flags per distribution.
 - [Distributor Guide](Distributor-Guide): how these attributes are processed internally.

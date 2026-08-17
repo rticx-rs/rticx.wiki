@@ -4,13 +4,14 @@ This page lists the reference distributions maintained in this repository. New d
 
 | Distribution | Path | Target | Features | Notes |
 |--------------|------|--------|----------|-------|
-| `rticx-cortex-m` | `distributions/rticx-cortex-m/` | Single-core Cortex-M (armv6-m and armv7-m and above) | `swtasks` (default), `armv6m` | BASEPRI locking by default; `armv6m` feature switches to interrupt source masking. |
+| `rticx-cortex-m` | `distributions/rticx-cortex-m/` | Single-core Cortex-M (armv6-m and armv7-m and above) | `swtasks` (default), `armv6m`, `async` | BASEPRI locking by default; `armv6m` feature switches to interrupt source masking. |
 | `rticx-riscv` | `distributions/rticx-riscv/` | Single-core riscv with generic SLIC interrupt controller/ esp32c3/ esp32c6 | See README.md of the distro | - |
-| `rticx-rp2040` | `distributions/rticx-rp2040/` | Raspberry Pi Pico / RP2040 dual-core Cortex-M0+ | `autoassign`, `swtasks` | Single binary; starts core 1 from `post_init`. |
+| `rticx-rp2040` | `distributions/rticx-rp2040/` | Raspberry Pi Pico / RP2040 dual-core Cortex-M0+ | `autoassign`, `swtasks`, `async` | Single binary; starts core 1 from `post_init`. |
 
 
 ## Feature descriptions
 
+- `async`: enables the `rticx-async-pass`  async/await software tasks pass.
 - `swtasks`: enables the `rticx-sw-pass` software tasks pass (dispatchers, message queues, `spawn`, `spawn_from`).
 - `armv6m`: (`rticx-cortex-m` only) selects interrupt source-masking locking (Cortex-M0/M0+/M23). When disabled, BASEPRI-based locking is used (armv7-m and above).
 - `autoassign`: enables the `rticx-auto-assign` pass for automatic `core = N` assignment.
