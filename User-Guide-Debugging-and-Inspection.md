@@ -7,7 +7,7 @@ plain, compilable Rust file so you can:
 
 - **Step-debug with GDB** through the generated code (entry point, dispatchers,
   interrupt handlers, resource proxies) instead of the attribute syntax.
-- **Inspect and security-vet** exactly what the framework generates — no
+- **Inspect and security-vet** exactly what the framework generates: no
   macro magic left between you and the code that actually runs on the device.
 - **Debug your own compilation passes** by dumping the intermediate syntax
   after each pipeline stage (distribution developers, see
@@ -55,13 +55,13 @@ cargo rticx-expand --example hello_rtic --features swtasks --merge
 The tool finds the file containing the `#[<distro>::app]` module
 automatically (or use `--file` if your app module lives in a separate file),
 keeps the original as `<file>.old`, and replaces the attribute and its module
-with the expanded code — all other code in the file (`#![no_std]`, imports,
+with the expanded code: all other code in the file (`#![no_std]`, imports,
 statics, trailing items) stays untouched. The resulting file is a plain Rust
 file: set your GDB breakpoints anywhere in it and build/flash as usual.
 
 > The tool runs `cargo check` and reports its result, but the merge happens
 > even when checking fails (for example because of an error in your task
-> bodies) — the expansion is still useful for inspection. If the macro itself
+> bodies), the expansion is still useful for inspection. If the macro itself
 > panics or the crate fails to compile before reaching it, no expansion can be
 > produced; the tool prints the cargo output and leaves your sources
 > untouched.
@@ -94,8 +94,8 @@ expansion directory. You can then rebuild the original RTICX sources.
 
 ## Per-stage snapshots (pass/distribution developers)
 
-Snapshot the module after **every** pipeline stage — each compilation pass and
-the core pass — into a directory of your choice:
+Snapshot the module after **every** pipeline stage (each compilation pass and
+the core pass) into a directory of your choice:
 
 ```bash
 cargo rticx-expand --example hello_rtic --features swtasks --expand-passes target/passes
@@ -111,7 +111,7 @@ target/passes/02_core.rs            # after the core pass (the final expansion)
 ```
 
 Now point your diff tool at consecutive files to see exactly what each stage
-changed — no need to re-run with different pass selections:
+changed: no need to re-run with different pass selections:
 
 ```bash
 diff -u target/passes/00_original.rs target/passes/01_SoftwareTasks.rs   # what the pass did

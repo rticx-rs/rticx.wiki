@@ -11,10 +11,10 @@ This page lists the reference distributions maintained in this repository. New d
 
 ## Feature descriptions
 
-- `swtasks` — enables the `rticx-sw-pass` software tasks pass (dispatchers, message queues, `spawn`, `spawn_from`).
-- `armv6m` — (`rticx-cortex-m` only) selects interrupt source-masking locking (Cortex-M0/M0+/M23). When disabled, BASEPRI-based locking is used (armv7-m and above).
-- `autoassign` — enables the `rticx-auto-assign` pass for automatic `core = N` assignment.
-- `deadline-pass` — enables the `rticx-deadline-pass` deadlines-to-priorities conversion.
+- `swtasks`: enables the `rticx-sw-pass` software tasks pass (dispatchers, message queues, `spawn`, `spawn_from`).
+- `armv6m`: (`rticx-cortex-m` only) selects interrupt source-masking locking (Cortex-M0/M0+/M23). When disabled, BASEPRI-based locking is used (armv7-m and above).
+- `autoassign`: enables the `rticx-auto-assign` pass for automatic `core = N` assignment.
+- `deadline-pass`: enables the `rticx-deadline-pass` deadlines-to-priorities conversion.
 
 ## Creating a new distribution
 

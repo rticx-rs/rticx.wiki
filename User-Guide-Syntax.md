@@ -13,10 +13,10 @@ The `#[<distro>::app(...)]` attribute is placed on the module that contains your
 mod my_app { ... }
 ```
 
-- `device = path` — path to the PAC (Peripheral Access Crate) for the target.
-- `cores = N` — number of cores (default is `1`).
-- `dispatchers = [...]` — single-core list of interrupt dispatchers for software tasks.
-- `dispatchers = [[...], [...]]` — per-core dispatcher lists for software tasks on multicore targets.
+- `device = path`: path to the PAC (Peripheral Access Crate) for the target.
+- `cores = N`: number of cores (default is `1`).
+- `dispatchers = [...]`: single-core list of interrupt dispatchers for software tasks.
+- `dispatchers = [[...], [...]]`: per-core dispatcher lists for software tasks on multicore targets.
 
 ## Shared resources: `#[shared]`
 
@@ -74,7 +74,7 @@ impl Blinker {
 }
 ```
 
-Task construction happens during `#[init]`, before tasks can be spawned — use `#[post_init]` for any startup spawns.
+Task construction happens during `#[init]`, before tasks can be spawned; use `#[post_init]` for any startup spawns.
 
 ### `init = generated` (reduce TaskInits boilerplate)
 
@@ -113,19 +113,19 @@ impl RticTask for MyTask {
 }
 ```
 
-- `binds = IRQ` — interrupt line that triggers this task.
-- `priority = N` — task priority. Higher values preempt lower values.
-- `shared = [...]` — list of shared resource fields this task accesses.
-- `core = N` — on multicore targets, the core on which the interrupt lives.
-- `init = generated` — see [TaskInits](#taskinits).
+- `binds = IRQ`: interrupt line that triggers this task.
+- `priority = N`: task priority. Higher values preempt lower values.
+- `shared = [...]`: list of shared resource fields this task accesses.
+- `core = N`: on multicore targets, the core on which the interrupt lives.
+- `init = generated`: see [TaskInits](#taskinits).
 
 ## Task priorities
 
 Task priorities are **logical** values and always increase with urgency:
 
-- `0` — the **idle** (disabled) priority. Reserved for the `#[idle]` task and
+- `0`: the **idle** (disabled) priority. Reserved for the `#[idle]` task and
   priority-0 async tasks; interrupt-driven tasks cannot use it.
-- `1` and above — increasing urgency. A task at priority `N` preempts any task
+- `1` and above: increasing urgency. A task at priority `N` preempts any task
   at a priority lower than `N`.
 
 If you omit `priority = N`, the task is assigned priority `1`.
@@ -135,11 +135,11 @@ converts them to the target's hardware encoding when it programs the interrupt
 controller (see
 [Writing Distributions](Distributor-Guide-Writing-Distributions)):
 
-- **Cortex-M / ARM** — hardware priority numbering is reversed: hardware value
+- **Cortex-M / ARM**: hardware priority numbering is reversed: hardware value
   `0` is the *highest* urgency. The distribution maps a logical priority `N` to
   the corresponding hardware value (applying `NVIC_PRIO_BITS` shifting), so a
   larger logical number still means higher urgency.
-- **RISC-V** — the hardware priority matches the logical value directly: a
+- **RISC-V**: the hardware priority matches the logical value directly: a
   larger number is higher urgency, exactly as the user specifies.
 
 The valid range of priorities is target-specific (e.g. bounded by the number of
@@ -158,23 +158,23 @@ impl RticSwTask for MySwTask {
 }
 ```
 
-- `priority = N` — dispatcher hardware task priority.
-- `shared = [...]` — shared resources this task accesses.
-- `core = N` — the core on which this task executes.
-- `spawn_by = N` — the only core allowed to spawn this task. If omitted, any core may spawn it.
-- `capacity = N` — size of the task's input queue: the number of pending spawns it can hold. Defaults to `1`.
+- `priority = N`: dispatcher hardware task priority.
+- `shared = [...]`: shared resources this task accesses.
+- `core = N`: the core on which this task executes.
+- `spawn_by = N`: the only core allowed to spawn this task. If omitted, any core may spawn it.
+- `capacity = N`: size of the task's input queue: the number of pending spawns it can hold. Defaults to `1`.
 
 ### Input queue capacity
 
 Each software task owns an input queue that buffers the values passed to `spawn`/`spawn_from` until the task's dispatcher runs.
 
-- Increasing `capacity` lets the task be spawned several times back-to-back — e.g. from a higher-priority task or tasks (several producers) without losing inputs. Buffered inputs are processed **in FIFO order**, one per dispatch.
+- Increasing `capacity` lets the task be spawned several times back-to-back, e.g. from a higher-priority task or tasks (several producers), without losing inputs. Buffered inputs are processed **in FIFO order**, one per dispatch.
 - When the queue is full, `spawn` returns `Err(input)`.
 
 ### Spawning software tasks
 
-- `MySwTask::spawn(value)` — spawn from the same core.
-- `MySwTask::spawn_from(core, value)` — spawn from another core, when allowed.
+- `MySwTask::spawn(value)`: spawn from the same core.
+- `MySwTask::spawn_from(core, value)`: spawn from another core, when allowed.
 
 **Spawning from `#[init]` always returns `Err(input)`**. Use `#[post_init]` to spawn initial tasks.
 
@@ -213,9 +213,9 @@ RTICX supports single-binary multicore: all cores share the same address space a
 mod my_app { ... }
 ```
 
-- `cores = 2` — declares the number of cores. Default is `1`.
-- `dispatchers = [[...], [...]]` — per-core dispatcher lists. The outer array indexes cores; inner lists are dispatcher IRQs for that core's software/async tasks.
-- `device = [path0, path1]` — per-core PAC paths (when they differ). A single path is replicated across all cores.
+- `cores = 2`: declares the number of cores. Default is `1`.
+- `dispatchers = [[...], [...]]`: per-core dispatcher lists. The outer array indexes cores; inner lists are dispatcher IRQs for that core's software/async tasks.
+- `device = [path0, path1]`: per-core PAC paths (when they differ). A single path is replicated across all cores.
 
 ### Core assignment
 
@@ -260,8 +260,8 @@ impl RticSwTask for Core0Task {
 }
 ```
 
-- `core = 0` — this task executes on core 0.
-- `spawn_by = 1` — **only** core 1 may spawn this task.
+- `core = 0`: this task executes on core 0.
+- `spawn_by = 1`: **only** core 1 may spawn this task.
 
 When `spawn_by == core` (or is omitted), the task is **core-local** and uses `Task::spawn(input)`. When `spawn_by != core`, the task is **cross-core** and uses `Task::spawn_from(core_token, input)`.
 
@@ -272,7 +272,7 @@ When `spawn_by == core` (or is omitted), the task is **core-local** and uses `Ta
 Core0Task::spawn_from(Self::current_core(), 42)?;
 ```
 
-`Self::current_core()` returns a zero-sized token (`__rticx__internal__Core1`) that proves at compile time which core is calling `spawn_from`. The token is type-checked against the task's `spawn_by` constraint — attempting to call `spawn_from` from the wrong core is a compile error.
+`Self::current_core()` returns a zero-sized token (`__rticx__internal__Core1`) that proves at compile time which core is calling `spawn_from`. The token is type-checked against the task's `spawn_by` constraint: attempting to call `spawn_from` from the wrong core is a compile error.
 
 #### Dispatcher constraints
 
@@ -285,11 +285,11 @@ A **priority level** (on a given core) can be used for either core-local tasks o
 
 If a priority level mixed core-local and cross-core tasks, the dispatcher queue would have multiple producers on different cores, breaking the single-producer guarantee of the SPSC queue.
 
-> **For the reasoning behind these constraints** — SPSC queue ordering, how cross-core interrupts are delivered (e.g. SIO FIFO on RP2040), and async waker cross-core mechanics — see the [Architecture](Distributor-Guide-Architecture) and [Multicore Architecture & Design Decisions](Multicore-Architecture-and-Design-Decisions) pages.
+> **For the reasoning behind these constraints** (SPSC queue ordering, how cross-core interrupts are delivered, e.g. SIO FIFO on RP2040, and async waker cross-core mechanics), see the [Architecture](Distributor-Guide-Architecture) and [Multicore Architecture & Design Decisions](Multicore-Architecture-and-Design-Decisions) pages.
 
 ## Async software tasks: `#[async_task(...)]`
 
-Async tasks provide `async fn` / `.await` support in RTICX. Each async task has a future polled by an **executor loop** — which is a hardware-task dispatcher shared by all tasks at the same priority or (core, priority) pair in multicore case.
+Async tasks provide `async fn` / `.await` support in RTICX. Each async task has a future polled by an **executor loop**, a hardware-task dispatcher shared by all tasks at the same priority or (core, priority) pair in the multicore case.
 
 Async tasks require the **`async`** distribution feature and the **`rticx-async`** crate in your dependencies.
 
@@ -338,7 +338,7 @@ let _ = Worker::spawn_from(core_token, input);      // cross-core (spawn_by)
 
 ### Priority 0 async tasks
 
-Setting `priority = 0` assigns the task to the **idle executor** — a framework-generated `#[idle]` task that busy-polls all priority-0 futures. Priority-0 tasks do not require a dispatcher IRQ.
+Setting `priority = 0` assigns the task to the **idle executor**: a framework-generated `#[idle]` task that busy-polls all priority-0 futures. Priority-0 tasks do not require a dispatcher IRQ.
 
 ```rust
 #[async_task(priority = 0)]
@@ -417,13 +417,13 @@ See the `async_ping_pong`, `async_prio0`, and `async_queue_depth` examples in `d
 
 The following passes are available but may add their own attributes. Detailed syntax for each will be added as the documentation expands:
 
-- `rticx-deadline-pass` — converts `deadline = D` attributes into RTICX priorities.
-- `rticx-auto-assign` — automatically assigns `core = N` based on shared resource usage.
-- `rticx-async-pass` — adds `#[async_task]` with async/await, channels, and executor dispatching (see [Async software tasks](#async-software-tasks-async_task) above).
+- `rticx-deadline-pass`: converts `deadline = D` attributes into RTICX priorities.
+- `rticx-auto-assign`: automatically assigns `core = N` based on shared resource usage.
+- `rticx-async-pass`: adds `#[async_task]` with async/await, channels, and executor dispatching (see [Async software tasks](#async-software-tasks-async_task) above).
 
 See the [Supported Distributions](User-Guide-Supported-Distributions) page to know which passes are enabled by each distribution.
 
 ## Next steps
 
-- [Supported Distributions](User-Guide-Supported-Distributions) — feature flags per distribution.
-- [Distributor Guide](Distributor-Guide) — how these attributes are processed internally.
+- [Supported Distributions](User-Guide-Supported-Distributions): feature flags per distribution.
+- [Distributor Guide](Distributor-Guide): how these attributes are processed internally.

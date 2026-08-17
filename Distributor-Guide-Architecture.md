@@ -125,19 +125,19 @@ RTICX supports multicore targets while preserving SRP guarantees through the fol
 
 - Software and async tasks are the primary method of inter-core communication. One core can spawn a software/async task on another core and pass arguments to it. These tasks are known as `cross-core` tasks.
 
-- Cross-core tasks are constrained further to preserve SRP. A software task dispatcher can manage either core-local or cross-core tasks but not both — a priority level is reserved exclusively for one or the other. The user must specify which core a cross-core task runs on (`core = N`) and which core is allowed to spawn it (`spawn_by = M`). The reason for these two restrictions: each dispatcher queue has exactly one producer and one consumer. For core-local tasks the same core is both; for cross-core tasks one core is the producer and the other is the consumer.
+- Cross-core tasks are constrained further to preserve SRP. A software task dispatcher can manage either core-local or cross-core tasks but not both: a priority level is reserved exclusively for one or the other. The user must specify which core a cross-core task runs on (`core = N`) and which core is allowed to spawn it (`spawn_by = M`). The reason for these two restrictions: each dispatcher queue has exactly one producer and one consumer. For core-local tasks the same core is both; for cross-core tasks one core is the producer and the other is the consumer.
 
 - Pending an interrupt on a remote core is implementation-specific and handled by the distribution that enables multicore support.
 
 - In some distributions, asynchronous channels (`async` feature) can also be used as another means of cross-core communication if the distribution implements additional bindings (described at a later stage).
 
-- RTICX is a single-binary multicore framework: all cores share the same address space and execute from a single firmware image. Multi-binary scenarios (separate firmware per core) fall outside RTICX's syntax scope. For those use cases, users create independent single-core or single-binary multicore RTICX projects — one per core/or per set of homogenous cores — and the distribution can optionally provide IPC primitives or syntax extensions to bridge them. RTICX's modular design makes this possible without changes to the core framework.
+- RTICX is a single-binary multicore framework: all cores share the same address space and execute from a single firmware image. Multi-binary scenarios (separate firmware per core) fall outside RTICX's syntax scope. For those use cases, users create independent single-core or single-binary multicore RTICX projects (one per core or per set of homogenous cores), and the distribution can optionally provide IPC primitives or syntax extensions to bridge them. RTICX's modular design makes this possible without changes to the core framework.
 
 The core compilation pass generates per-core entry points, interrupt handlers, and shared resource proxies. The backend decides:
 
 - How each core is started (e.g., RP2040 starts core 1 from `post_init`).
-- How cross-core tasks are dispatched — for example, RP2040 uses the SIO inter-core FIFO for cross-core interrupt delivery.
-- Optionally, how the async runtime's waker pends the executor interrupt (for cross-core wake scenarios — see `generate_wake_pend_fn`).
+- How cross-core tasks are dispatched: for example, RP2040 uses the SIO inter-core FIFO for cross-core interrupt delivery.
+- Optionally, how the async runtime's waker pends the executor interrupt (for cross-core wake scenarios, see `generate_wake_pend_fn`).
 
 More details are discussed in **[Multicore Architecture and Design Decisions](Multicore-Architecture-and-Design-Decisions)**.
 

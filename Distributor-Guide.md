@@ -20,15 +20,15 @@ This repository maintains the core framework and a set of reference distribution
 
 ## Guide sections
 
-- [Architecture](Distributor-Guide-Architecture) — how the core, passes, and distributions fit together.
-- [Writing Compilation Passes](Distributor-Guide-Writing-Compilation-Passes) — implementing the `RticPass` trait.
-- [Writing Distributions](Distributor-Guide-Writing-Distributions) — implementing backends and exposing `#[<distro>::app]`.
+- [Architecture](Distributor-Guide-Architecture): how the core, passes, and distributions fit together.
+- [Writing Compilation Passes](Distributor-Guide-Writing-Compilation-Passes): implementing the `RticPass` trait.
+- [Writing Distributions](Distributor-Guide-Writing-Distributions): implementing backends and exposing `#[<distro>::app]`.
 
 ## Core concepts
 
-- `RticMacroBuilder` — the API used by every distribution to assemble the macro pipeline.
-- `CorePassBackend` — the target-specific interface for the core code generation phase.
-- `RticPass` — the interface for syntax-transformation passes.
-- Backend extension traits — passes such as `rticx-sw-pass` may define their own backend traits (e.g., `SwPassBackend`) for target-specific details.
+- `RticMacroBuilder`: the API used by every distribution to assemble the macro pipeline.
+- `CorePassBackend`: the target-specific interface for the core code generation phase.
+- `RticPass`: the interface for syntax-transformation passes.
+- Backend extension traits: passes such as `rticx-sw-pass` may define their own backend traits (e.g., `SwPassBackend`) for target-specific details.
 
 Start with [Architecture](Distributor-Guide-Architecture) for the big picture.

@@ -7,14 +7,14 @@ This page explains how to create a new RTICX distribution for a target that is n
 This repository only maintains the core framework and a small set of reference distributions. New hardware distributions should be developed in their own crates and repositories. They are not merged into the core project.
 
 ## Start from a reference distribution
-Start by copy-pasting one of the reference distributions — `rticx-cortex-m` for single-core Cortex-M targets or `rticx-riscv` for RISC-V targets — as a working starting point for the crate structure and backend traits.
+Start by copy-pasting one of the reference distributions (`rticx-cortex-m` for single-core Cortex-M targets or `rticx-riscv` for RISC-V targets) as a working starting point for the crate structure and backend traits.
 
 ## Distribution structure
 
 A distribution consists of two crates:
 
-1. **The library crate** — users depend on this. It re-exports the proc macro and exposes an `export` module with runtime helpers.
-2. **The macro crate** — defines the actual `#[<distro>::app]` proc macro and implements the backend traits.
+1. **The library crate**: users depend on this. It re-exports the proc macro and exposes an `export` module with runtime helpers.
+2. **The macro crate**: defines the actual `#[<distro>::app]` proc macro and implements the backend traits.
 
 Example layout:
 
@@ -35,12 +35,12 @@ The macro crate implements `rticx_core::CorePassBackend`. This is the bulk of th
 
 At minimum, you must implement:
 
-- `generate_resource_proxy_lock_impl` — how shared resources are locked.
-- `generate_global_definitions` — any global constants or helper functions.
-- `wrap_task_execution` — how a task body is wrapped in an interrupt handler.
-- `post_init` — code after initialization.
-- `entry_name`, `entry_attrs` — entry point naming and attributes.
-- `generate_interrupt_free_fn` — the global critical-section function.
+- `generate_resource_proxy_lock_impl`: how shared resources are locked.
+- `generate_global_definitions`: any global constants or helper functions.
+- `wrap_task_execution`: how a task body is wrapped in an interrupt handler.
+- `post_init`: code after initialization.
+- `entry_name`, `entry_attrs`: entry point naming and attributes.
+- `generate_interrupt_free_fn`: the global critical-section function.
 
 ### Priority conversion in `post_init`
 
@@ -55,17 +55,17 @@ interrupt controller.
 `priority` fields. For each entry, convert `priority` and then configure the
 controller (set the NVIC/CLIC/SLIC priority and unmask the interrupt):
 
-- **Cortex-M / ARM** — hardware priority numbering is reversed: hardware value
+- **Cortex-M / ARM**: hardware priority numbering is reversed: hardware value
   `0` is the highest urgency. Convert with a helper such as `cortex_logical2hw`
   (see `rticx-cortex-m/src/export.rs`), which maps logical priority `N` to
   `(1 << nvic_prio_bits) - N`, shifted into the high bits. Also validate that
   `N` fits within the device's priority bits.
-- **RISC-V** — the hardware priority equals the logical value directly: write
+- **RISC-V**: the hardware priority equals the logical value directly: write
   the logical value as-is to the threshold/priority register (no reversal),
   while still clamping/validating against the target's supported range.
 
 Apply the same conversion anywhere else a priority is handed to hardware, e.g.
-in `wrap_task_execution` and `generate_resource_proxy_lock_impl` — the ceiling
+in `wrap_task_execution` and `generate_resource_proxy_lock_impl`: the ceiling
 used for SRP locking must use the same hardware encoding as the interrupt
 controller.
 
@@ -200,9 +200,9 @@ If your distribution enables the `rticx-async-pass` (`#[async_task]`), the
 generated code depends on `rticx-async`, which uses two synchronization
 primitives:
 
-- **Atomics** via `portable-atomic` — the executor slot's `running`/`pending`
+- **Atomics** via `portable-atomic`: the executor slot's `running`/`pending`
   flags and the slot-pointer indirection.
-- **Critical sections** via `critical-section` — the channel queues, wait
+- **Critical sections** via `critical-section`: the channel queues, wait
   queues, waker registration, and the `make_channel!` one-shot guard.
 
 These are correct only if the distribution configures the target support.
@@ -231,7 +231,7 @@ backend your `generate_interrupt_free_fn` uses:
   `cortex-m/critical-section-single-core`,
   `riscv/critical-section-single-hart`).
 - **Multicore**: interrupt-disable is **not** sufficient. You **must** provide a
-  multicore-aware backend — e.g. enable `rp2040-hal/critical-section-impl`,
+  multicore-aware backend, e.g. enable `rp2040-hal/critical-section-impl`,
   which implements the backend with the RP2040 hardware spinlocks:
 
 ```toml
@@ -254,10 +254,10 @@ inspect the code your distribution generates, and to debug your compilation pass
 
 Study the existing reference distributions for concrete examples:
 
-- `rticx-cortex-m` — Cortex-M single core distribution (ARMv6M/ARMv7M).
-- `rticx-riscv` — RISCV single core distribution (SLIC/ESP32C3/ESP32C6).
-- `rticx-rp2040` — dual-core Cortex-M0+ with software tasks.
+- `rticx-cortex-m`: Cortex-M single core distribution (ARMv6M/ARMv7M).
+- `rticx-riscv`: RISCV single core distribution (SLIC/ESP32C3/ESP32C6).
+- `rticx-rp2040`: dual-core Cortex-M0+ with software tasks.
 
 ## Next steps
 
-- [Writing Compilation Passes](Distributor-Guide-Writing-Compilation-Passes) — if you need a new pass for your distribution.
+- [Writing Compilation Passes](Distributor-Guide-Writing-Compilation-Passes): if you need a new pass for your distribution.

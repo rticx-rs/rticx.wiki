@@ -34,8 +34,8 @@ pub trait RticPass {
 }
 ```
 
-- `args` — the token stream of the `#[<distro>::app(...)]` attribute arguments.
-- `app_mod` — the annotated module.
+- `args`: the token stream of the `#[<distro>::app(...)]` attribute arguments.
+- `app_mod`: the annotated module.
 - The return value is the transformed `(args, app_mod)`.
 - `pass_name` is used in error messages: errors are wrapped as ``in `<pass_name>` compilation pass: <original error>``, pointing at the user's span.
 - `subscribe` is the only place a pass receives a (clonable) handle to the shared `InfoBus` (see [Using the InfoBus](#using-the-infobus)).
@@ -100,7 +100,7 @@ pub trait SwPassBackend {
 
 ## Parsing attributes with `RticAttr`
 
-`rticx_core::parse_utils::RticAttr` is the standard tool for parsing `#[name(key = value, ...)]`-style attribute arguments — the `#[app]` attribute and any task/struct attribute:
+`rticx_core::parse_utils::RticAttr` is the standard tool for parsing `#[name(key = value, ...)]`-style attribute arguments: the `#[app]` attribute and any task/struct attribute:
 
 ```rust
 use rticx_core::parse_utils::RticAttr;
@@ -116,8 +116,8 @@ let attr = RticAttr::from_meta(&meta)?;
 let attr = RticAttr::parse_from_tokens(tokens, format_ident!("app"))?;
 ```
 
-- `attr.name` — the attribute name (e.g. `task` for `#[task(...)]`).
-- `attr.elements` — `HashMap<String, syn::Expr>` of the `key = value` pairs.
+- `attr.name`: the attribute name (e.g. `task` for `#[task(...)]`).
+- `attr.elements`: `HashMap<String, syn::Expr>` of the `key = value` pairs.
 
 ### Typed accessors
 
@@ -129,8 +129,8 @@ Rather than matching on `syn::Expr` by hand, use the typed accessors. Each remov
 | `take_path("key")` | path (e.g. `device = my_pac`) | not a path |
 | `take_u16("key")` / `take_u32("key")` | unsigned integer literal | not an integer literal |
 | `take_ident_array("key")` | array of identifiers (e.g. `shared = [a, b]`) | not an identifier array |
-| `take_expr("key")` | any expression | — |
-| `get_expr("key")` | borrows without removing | — |
+| `take_expr("key")` | any expression | never |
+| `get_expr("key")` | borrows without removing | never |
 
 ```rust
 let priority = attr.take_u16("priority")?.unwrap_or(DEFAULT_TASK_PRIORITY);
@@ -139,7 +139,7 @@ let shared = attr.take_ident_array("shared")?.unwrap_or_default();
 
 ### Reconstructing attributes
 
-`RticAttr` implements `ToTokens` (re-emits `#[name(k = v, ...)]`), which is handy for renaming attributes — the software/async passes rename `#[sw_task]` to `#[task]` this way:
+`RticAttr` implements `ToTokens` (re-emits `#[name(k = v, ...)]`), which is handy for renaming attributes: the software/async passes rename `#[sw_task]` to `#[task]` this way:
 
 ```rust
 let mut attr = RticAttr::parse_from_attr(&task_attr)?;
@@ -148,7 +148,7 @@ attr.elements.remove("spawn_by"); // pass-only key
 quote! { #attr }
 ```
 
-`attr.args_tokens()` emits only the bare `k = v, ...` arguments (without the `#[name(...)]` wrapper) — use it when returning stripped `#[app]` arguments from `run_pass`.
+`attr.args_tokens()` emits only the bare `k = v, ...` arguments (without the `#[name(...)]` wrapper): use it when returning stripped `#[app]` arguments from `run_pass`.
 
 ## Anatomy of a pass crate
 
@@ -195,7 +195,7 @@ Conventions:
 
 - Entry keys are **namespaced by the publishing crate and the type name**: `crate_name::TypeName`. The core pass publishes `rticx_core::App` and `rticx_core::Analysis` after parsing and analysis. The software-tasks pass publishes `rticx_sw_pass::App` and `rticx_sw_pass::Analysis` (exported as the constants `INFO_APP` / `INFO_ANALYSIS`).
 - Entries are **write-once**: a second `publish` to an existing key is an error. Pick a key namespace you own to avoid colliding with other passes.
-- `publish` and `get` errors are descriptive: `EntryOccupied`, `EntryNotFound`, and `InvalidTargetType` — the latter includes the expected and stored type names via `std::any::type_name`.
+- `publish` and `get` errors are descriptive: `EntryOccupied`, `EntryNotFound`, and `InvalidTargetType`. The latter includes the expected and stored type names via `std::any::type_name`.
 - Subscribe ordering matters: the core backend receives the bus first, then each pre-core pass in insertion order, in each case **before** its `run_pass` runs. A later pass can therefore `get` entries published by an earlier pass.
 
 A pass that wants to publish its own parsed/analyzed data typically stashes the `InfoBus` clone in `subscribe` and uses it in `run_pass`:
@@ -236,5 +236,5 @@ every pipeline stage. See [Debugging and Inspection](User-Guide-Debugging-and-In
 
 ## Next steps
 
-- [Writing Distributions](Distributor-Guide-Writing-Distributions) — plug your pass into a distribution.
-- [Distributor Guide Architecture](Distributor-Guide-Architecture) — understand the full pipeline.
+- [Writing Distributions](Distributor-Guide-Writing-Distributions): plug your pass into a distribution.
+- [Distributor Guide Architecture](Distributor-Guide-Architecture): understand the full pipeline.

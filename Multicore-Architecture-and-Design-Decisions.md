@@ -20,14 +20,14 @@ This means:
 ### Why no atomics
 
 The SPSC queue used for software-task message inputs (`rticx-spsc`) uses plain `usize`
-read/write indices — no `AtomicUsize`, no memory barriers, no critical sections. This
+read/write indices: no `AtomicUsize`, no memory barriers, no critical sections. This
 is safe because:
 
 1. **Producer-Consumer split**: `Queue::split()` creates a `Producer` and a `Consumer`
    that each hold an exclusive `&mut` reference to the queue. The producer only mutates
    `buffer[...]` and `write_idx`; the consumer only mutates `read_idx`.
 2. **Single-core dispatch**: Under normal use, a task's queue is only accessed from a
-   single core — the core that owns the task's dispatcher ISR.
+   single core, the core that owns the task's dispatcher ISR.
 3. **Cross-core ordering via SIO FIFO ISR**: When `spawn_from` writes to a remote
    core's queue, the sequence is:
 
@@ -57,7 +57,7 @@ The RP2040's NVIC (Nested Vectored Interrupt Controller) is **private per core**
 `NVIC::pend(interrupt)` on core 0 only sets the pending bit in core 0's NVIC; core 1
 is unaffected.
 
-To deliver an interrupt to another core, we use the **SIO FIFO** — two hardware
+To deliver an interrupt to another core, we use the **SIO FIFO**, two hardware
 FIFOs (one per direction) shared between the cores. The protocol:
 
 1. `cross_core::pend_irq(irq: u16)` writes the interrupt number to the SIO FIFO TX
@@ -70,7 +70,7 @@ FIFOs (one per direction) shared between the cores. The protocol:
            sio.fifo_wr().write(|wr| unsafe { wr.bits(irq as u32) });
            Ok(())
        } else {
-           Err(FullFifoErr) // FIFO is full — caller must retry
+           Err(FullFifoErr) // FIFO is full; caller must retry
        }
    })
    ```
@@ -93,7 +93,7 @@ FIFOs (one per direction) shared between the cores. The protocol:
 ### FIFO size limitation
 
 The SIO FIFO is 8 words deep. If it fills up, `pend_irq` returns `Err(FullFifoErr)`.
-The framework currently does not handle this — a full FIFO indicates a pathological
+The framework currently does not handle this: a full FIFO indicates a pathological
 condition where the receiving core is saturated with cross-core pends. In practice,
 cross-core task spawning is limited by the SPSC queue depth, which bounds the rate
 of cross-core pends.
@@ -174,7 +174,7 @@ through the FIFO (even same-core ones), adding overhead and FIFO contention.
 The runtime core-ID check adds a single SIO register read (~2 cycles) to avoid
 this in the common case (same-core wake).
 
-## Channel (`rticx-async`) — why `send()` returns a future
+## Channel (`rticx-async`): why `send()` returns a future
 
 The `Channel<T, N>` in `rticx-async` is a **bounded** MPSC queue with `N` slots.
 Two API variants are provided:
@@ -185,7 +185,7 @@ Two API variants are provided:
 | `send(&mut self, val: T)` | `impl Future<Output = Result<(), NoReceiver<T>>>` | Async. If no free slot, registers the sender in a wait queue and yields. |
 
 The `send()` async variant exists because the channel may be full. When the
-`Receiver` reads a value, it first checks the wait queue — if a sender is
+`Receiver` reads a value, it first checks the wait queue: if a sender is
 waiting, the freed slot is handed directly to it and the sender's waker is
 woken, avoiding a trip through the free queue. This is the standard pattern
 for bounded async channels (analogous to `tokio::sync::mpsc::Sender::send`).
