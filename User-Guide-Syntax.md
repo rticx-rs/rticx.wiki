@@ -166,7 +166,7 @@ impl RticSwTask for MySwTask {
 
 ### Input queue capacity
 
-Each software task owns an input queue that buffers the values passed to `spawn`/`spawn_from` until the task's dispatcher runs.
+Each software task owns an input queue that buffers the values passed to `spawn`/`cross_spawn` until the task's dispatcher runs.
 
 - Increasing `capacity` lets the task be spawned several times back-to-back, e.g. from a higher-priority task or tasks (several producers), without losing inputs. Buffered inputs are processed **in FIFO order**, one per dispatch.
 - When the queue is full, `spawn` returns `Err(input)`.
@@ -280,16 +280,23 @@ impl RticSwTask for Core0Task {
 - `core = 0`: this task executes on core 0.
 - `spawn_by = 1`: **only** core 1 may spawn this task.
 
-When `spawn_by == core` (or is omitted), the task is **core-local** and uses `Task::spawn(input)`. When `spawn_by != core`, the task is **cross-core** and uses `Task::spawn_from(core_token, input)`.
+When `spawn_by == core` (or is omitted), the task is **core-local** and uses `Task::spawn(input)`. When `spawn_by != core`, the task is **cross-core** and uses `Task::cross_spawn(input)`.
 
 #### Spawning across cores
 
 ```rust
 // From a task on core 1, spawn a task on core 0:
-Core0Task::spawn_from(Self::current_core(), 42)?;
+Core0Task::cross_spawn(42)?;
 ```
 
-`Self::current_core()` returns a zero-sized token that proves at compile time which core is calling `spawn_from`. The token is type-checked against the task's `spawn_by` constraint: attempting to call `spawn_from` from the wrong core is a compile error.
+Cross-core spawning is enforced at **runtime**: the generated `cross_spawn` first reads the id of the core it is actually executing on (e.g. the `cpuid` register on the RP2040) and rejects the spawn with `Err(Some(input))` unless the caller runs on the task's `spawn_by` core. The check is supplied by the distribution backend (`current_core_id`); apps with cross-core tasks fail to compile if the distribution does not implement it.
+
+Core-local `spawn` is guarded the same way against the task's own `core`.
+
+| Spawn API | Allowed caller |
+|-----------|----------------|
+| `Task::spawn(input)` | Code executing on the task's `core` |
+| `Task::cross_spawn(input)` | Code executing on the task's `spawn_by` core |
 
 #### Dispatcher constraints
 
@@ -346,9 +353,10 @@ The `make_channel!` macro creates a channel backed by static memory, returning `
 
 ```rust
 let _ = Worker::spawn(input);                       // same core → Result<(), Input>
-let _ = Worker::spawn_from(core_token, input);      // cross-core (spawn_by)
+let _ = Worker::cross_spawn(input);                 // cross-core (spawn_by)
 // Ok(()) on success, Err(input) if the task's input queue is full
 // Err(input) if called from #[init] (tasks not yet initialized)
+// cross_spawn also returns Err(Some(input)) if not called from the spawn_by core
 ```
 
 **Spawning from `#[init]` always returns `Err(input)`**. Use `#[post_init]` to spawn initial tasks.

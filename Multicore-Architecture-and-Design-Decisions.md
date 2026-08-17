@@ -28,7 +28,7 @@ is safe because:
    `buffer[...]` and `write_idx`; the consumer only mutates `read_idx`.
 2. **Single-core dispatch**: Under normal use, a task's queue is only accessed from a
    single core, the core that owns the task's dispatcher ISR.
-3. **Cross-core ordering via SIO FIFO ISR**: When `spawn_from` writes to a remote
+3. **Cross-core ordering via SIO FIFO ISR**: When `cross_spawn` writes to a remote
    core's queue, the sequence is:
 
    ```
@@ -48,7 +48,7 @@ is safe because:
 This ordering argument relies on the SIO FIFO interrupt being pended and handled before
 any lower-priority interrupt on the receiving core. This is guaranteed by NVIC's
 priority-based preemption. If the SIO FIFO ISR priority were lowered, a race between
-`spawn_from` writing the queue and the dispatcher draining it could occur. The RP2040
+`cross_spawn` writing the queue and the dispatcher draining it could occur. The RP2040
 distribution configures `SIO_IRQ_PROC{0,1}` at priority 0 (max) to prevent this.
 
 ## Cross-core interrupt pending
@@ -127,13 +127,13 @@ per-core pend function**:
 fn __rticx_internal__MyAsyncTask__wake() {
     let exec = unsafe { recover_slot(__rticx_async_MyAsyncTask, &PTR) };
     exec.set_pending();                                           // AtomicBool, Release
-    __rticx_async_wake_irq_pend_core0(pac::Interrupt::DMA_IRQ_0); // the issue
+    __rticx_wake_irq_pend_core0(pac::Interrupt::DMA_IRQ_0); // the issue
 }
 ```
 
 The interrupt number (`DMA_IRQ_0`) is known at compile time from the dispatcher
 assignment in `rticx-async-pass/src/analyze.rs`. The pend function
-(`__rticx_async_wake_irq_pend_core0`) is per-core. The only unknown is *which
+(`__rticx_wake_irq_pend_core0`) is per-core. The only unknown is *which
 core the function is being called from at runtime*.
 
 ### Solution: runtime core-ID check in `generate_wake_pend_fn`
@@ -198,38 +198,33 @@ embedded latency requirements because critical sections are short (a few
 pointer swaps). On the RP2040, the critical-section implementation uses the
 RP2040 HAL's hardware spinlocks for multicore safety.
 
-## Cross-core task spawning (`spawn_from`)
+## Cross-core task spawning (`cross_spawn`)
 
 The flow for spawning a software or async task from core A to core B:
 
 ```
-Core A: Task::spawn_from(core_A, input)
-  1. Write input into core B's SPSC queue (direct memory access)
-  2. Call cross_core::pend_irq(dispatcher_irq_for_core_B)
+Core A: Task::cross_spawn(input)
+  1. Runtime core check: is the caller really on `spawn_by`? (see below)
+  2. Write input into core B's SPSC queue (direct memory access)
+  3. Call cross_core::pend_irq(dispatcher_irq_for_core_B)
      → writes irq number to SIO FIFO
 
 Core B: SIO_IRQ_PROC handler fires (max priority)
-  3. Read irq number from SIO FIFO RX
-  4. NVIC::pend(read_irq) on Core B
+  4. Read irq number from SIO FIFO RX
+  5. NVIC::pend(read_irq) on Core B
 
 Core B: Dispatcher ISR fires (lower priority)
-  5. Drain queue, execute task
+  6. Drain queue, execute task
 ```
 
-### Runtime core check in `spawn`/`spawn_from`
+### Runtime core check in `spawn`/`cross_spawn`
 
-The `Core{N}` spawner token is only a **compile-time** proof: it is a
-zero-sized type whose constructor is generated code, but user code can
-fabricate one from safe code anywhere (e.g. `Core0Task::current_core()`
-called from a core-1 context, or from a user function outside the `#[app]`
-module). Compile-time checks alone cannot prevent wrong-core spawning.
-
-To close this hole, the software/async task passes inject a **runtime core
-check** into every generated `spawn`/`spawn_from` when the distribution
-backend provides a `current_core_id` expression:
+Cross-core spawning is enforced **exclusively at runtime**: the software/async
+task passes inject a core check into every generated `spawn`/`cross_spawn`
+using the distribution backend's `current_core_id` expression:
 
 ```rust
-// generated at the top of spawn_from:
+// generated at the top of cross_spawn:
 if <current_core_id> != <spawn_by> {
     return Err(Some(input));
 }
@@ -238,9 +233,11 @@ if <current_core_id> != <spawn_by> {
 On the RP2040 the expression reads the `cpuid` register of the executing
 core (`(*rp2040_hal::pac::SIO::PTR).cpuid().read()`), which no user code can
 forge. A spawn therefore only succeeds when the caller genuinely executes on
-the configured core (`spawn_by` for `spawn_from`, the task's own `core` for
-`spawn`). Distributions that do not implement the hook (e.g. single-core
-targets) simply skip the check.
+the configured core (`spawn_by` for `cross_spawn`, the task's own `core` for
+`spawn`). Applications with cross-core tasks fail to compile when the
+distribution backend does not provide `current_core_id`, so multicore
+distributions cannot silently skip the guard. Single-core targets have no
+cross-core tasks and simply return `None`.
 
 ### Design choice: why not use the SIO FIFO for data
 
@@ -259,3 +256,4 @@ simpler, faster, and keeps the SPSC queue as the single source of truth.
 | `ExecSlot` (async runtime) | `AtomicBool` via `portable-atomic` (`AcqRel`/`Release`) | Emulated inside a critical section on M0+ (no native atomics); `set_pending` called from any core, `poll` called from owning core |
 | `Channel` (async runtime) | `critical_section::with()` (spinlock on RP2040) + `SeqCst` fences | Simpler than lock-free; critical sections are short (pointer swaps) |
 | Waker pend | Runtime core-ID check → local NVIC or SIO FIFO | Avoids FIFO contention for same-core wake; correct for cross-core wake |
+| `spawn`/`cross_spawn` | Runtime core-ID check against `core`/`spawn_by` | Only code genuinely executing on the configured core can spawn; no forgeable compile-time token |
