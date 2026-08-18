@@ -32,5 +32,6 @@ This combination is the power of RTICX: rich, real-time applications free of con
 
 - [Getting Started](User-Guide-Getting-Started): build your first RTICX application.
 - [Syntax Reference](User-Guide-Syntax): learn the RTICX attributes supported by the core and software-task passes.
+- [Migrating from RTIC v2](User-Guide-Syntax#migrating-from-rtic-v2): port existing RTIC v2 applications, with a step-by-step guide you can also hand to your LLM.
 - [Supported Distributions](User-Guide-Supported-Distributions): pick the right distribution for your target hardware.
 - [Debugging and Inspection](User-Guide-Debugging-and-Inspection): expand applications into plain Rust for GDB stepping and security vetting.

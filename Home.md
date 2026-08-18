@@ -9,6 +9,7 @@ If you want to write an RTICX application using an existing distribution, start 
 - [User Guide](User-Guide)
 - [Getting Started](User-Guide-Getting-Started)
 - [Syntax Reference](User-Guide-Syntax)
+- [Migrating from RTIC v2](User-Guide-Syntax#migrating-from-rtic-v2)
 - [Supported Distributions](User-Guide-Supported-Distributions)
 - [Debugging and Inspection](User-Guide-Debugging-and-Inspection)
 

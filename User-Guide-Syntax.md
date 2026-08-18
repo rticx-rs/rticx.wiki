@@ -2,6 +2,25 @@
 
 This page describes the RTICX attributes currently supported by the core pass (`rticx-core`) and the software-tasks pass (`rticx-sw-pass`). Other officially supported passes may add their own attributes; those will be documented as they are added.
 
+## Examples
+If you are a learn by example person, check out these repositories to see RTICX in action across different architectures and setups
+
+- [ARM Cortex-m distro examples ](https://github.com/rticx-rs/rticx/blob/main/distributions/rticx-cortex-m/examples-apps)
+- [RISCV distro examples ](https://github.com/rticx-rs/rticx-riscv/blob/main/examples/)
+- [RP2040 multicore distro examples ](https://github.com/rticx-rs/rticx-rp2040/blob/main/example-apps/)
+- [RTICv2 Examples Migrated To RTICX ](https://github.com/rticx-rs/rticx-examples)
+
+## Migrating from RTIC v2
+
+Porting an existing RTIC v2 (`rtic` 2.x) application to RTICX? There is a
+comprehensive, step-by-step migration guide in the repository:
+
+[RTICv2 to RTICX Migration Guide](https://github.com/rticx-rs/rticx/blob/main/.opencode/skills/rticv2-to-rticx-migration.md)
+
+The guide doubles as an AI-assistant reference: point your LLM at it (or load it
+as the `rticv2-to-rticx-migration` skill) to have the bulk of the port done for
+you.
+
 ## Application-level attributes: `#[app(...)]`
 
 The `#[<distro>::app(...)]` attribute is placed on the module that contains your application.

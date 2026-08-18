@@ -18,6 +18,19 @@ The result is a self-contained RTICX distribution that application developers ca
 
 This repository maintains the core framework and a set of reference distributions. New distributions for additional hardware targets are expected to live in their own crates and repositories. They are not merged into this repository.
 
+## LLM-assisted ports
+
+Porting RTICX to new hardware (a new distribution) or writing a new
+compilation pass can be largely automated with the help of an LLM. The
+repository ships agent skills encoding the backend trait surface, pipeline
+order, and `InfoBus` API:
+
+- [`rticx-create-distribution`](https://github.com/rticx-rs/rticx/blob/main/.opencode/skills/rticx-create-distribution.md): scaffolding a new distribution crate.
+- [`rticx-create-pass`](https://github.com/rticx-rs/rticx/blob/main/.opencode/skills/rticx-create-pass.md): scaffolding a new compilation pass.
+- [`rticx-backend`](https://github.com/rticx-rs/rticx/blob/main/.opencode/skills/rticx-backend.md): full trait signatures and pipeline reference.
+
+Point your LLM at these (or load them as skills) to speedrun a port or a pass.
+
 ## Guide sections
 
 - [Architecture](Distributor-Guide-Architecture): how the core, passes, and distributions fit together.
