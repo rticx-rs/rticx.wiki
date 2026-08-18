@@ -7,7 +7,7 @@ This page explains how to create a new RTICX distribution for a target that is n
 This repository only maintains the core framework and a small set of reference distributions. New hardware distributions should be developed in their own crates and repositories. They are not merged into the core project.
 
 ## Start from a reference distribution
-Start by copy-pasting one of the reference distributions (`rticx-cortex-m` for single-core Cortex-M targets or `rticx-riscv` for RISC-V targets) as a working starting point for the crate structure and backend traits.
+Start by copy-pasting one of the reference distributions as a working starting point for the crate structure and backend traits: `rticx-cortex-m` (in this repository) for single-core Cortex-M targets, or `rticx-riscv` (https://github.com/rticx-rs/rticx-riscv) for RISC-V targets.
 
 ## Distribution structure
 
@@ -243,7 +243,7 @@ async = [
 ]
 ```
 
-See `rticx-rp2040/Cargo.toml` for the reference configuration.
+See [`rticx-rp2040/Cargo.toml`](https://github.com/rticx-rs/rticx-rp2040/blob/main/Cargo.toml) for the reference configuration.
 
 ## Validation and debugging
 
@@ -254,9 +254,9 @@ inspect the code your distribution generates, and to debug your compilation pass
 
 Study the existing reference distributions for concrete examples:
 
-- `rticx-cortex-m`: Cortex-M single core distribution (ARMv6M/ARMv7M).
-- `rticx-riscv`: RISCV single core distribution (SLIC/ESP32C3/ESP32C6).
-- `rticx-rp2040`: dual-core Cortex-M0+ with software tasks.
+- `rticx-cortex-m`: Cortex-M single core distribution (ARMv6M/ARMv7M) — maintained in this repository.
+- `rticx-riscv`: RISCV single core distribution (SLIC/ESP32C3/ESP32C6) — https://github.com/rticx-rs/rticx-riscv.
+- `rticx-rp2040`: dual-core Cortex-M0+ with software tasks — https://github.com/rticx-rs/rticx-rp2040.
 
 ## Next steps
 

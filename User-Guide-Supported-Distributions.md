@@ -1,12 +1,15 @@
 # Supported Distributions
 
-This page lists the reference distributions maintained in this repository. New distributions for other hardware targets are developed as out-of-tree crates.
+This page lists the reference distributions. `rticx-cortex-m` is maintained in
+this repository; `rticx-riscv` and `rticx-rp2040` live in their own
+repositories. New distributions for other hardware targets are developed as
+out-of-tree crates.
 
-| Distribution | Path | Target | Features | Notes |
-|--------------|------|--------|----------|-------|
-| `rticx-cortex-m` | `distributions/rticx-cortex-m/` | Single-core Cortex-M (armv6-m and armv7-m and above) | `swtasks` (default), `armv6m`, `async` | BASEPRI locking by default; `armv6m` feature switches to interrupt source masking. |
-| `rticx-riscv` | `distributions/rticx-riscv/` | Single-core riscv with generic SLIC interrupt controller/ esp32c3/ esp32c6 | See README.md of the distro | - |
-| `rticx-rp2040` | `distributions/rticx-rp2040/` | Raspberry Pi Pico / RP2040 dual-core Cortex-M0+ | `autoassign`, `swtasks`, `async` | Single binary; starts core 1 from `post_init`. |
+| Distribution | Repository | Target | Features | Notes |
+|--------------|------------|--------|----------|-------|
+| `rticx-cortex-m` | `distributions/rticx-cortex-m/` (this repo) | Single-core Cortex-M (armv6-m and armv7-m and above) | `swtasks` (default), `armv6m`, `async` | BASEPRI locking by default; `armv6m` feature switches to interrupt source masking. |
+| `rticx-riscv` | https://github.com/rticx-rs/rticx-riscv | Single-core riscv with generic SLIC interrupt controller/ esp32c3/ esp32c6 | See README.md of the distro | - |
+| `rticx-rp2040` | https://github.com/rticx-rs/rticx-rp2040 | Raspberry Pi Pico / RP2040 dual-core Cortex-M0+ | `autoassign`, `swtasks`, `async` | Single binary; starts core 1 from `post_init`. |
 
 
 ## Feature descriptions
