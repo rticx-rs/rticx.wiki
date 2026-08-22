@@ -4,34 +4,49 @@ This guide is for application developers who want to write real-time Rust applic
 
 ## What is RTICX?
 
-RTICX is a Rust framework for building event-driven, real-time embedded applications. It uses a set of attributes (`#[rticx-distro::app]`, `#[task]`, `#[shared]`, etc.) to generate code that implements the Stack Resource Policy (SRP) for safe resource sharing between tasks and interrupts.
+RTICX is a Rust framework for building event-driven, multicore[^1] real-time embedded applications. It uses a set of procedural macro attributes (`#[rticx-distro::app]`, `#[task]`, `#[shared]`, etc.) to generate code that implements the [Stack Resource Policy (SRP)](https://en.wikipedia.org/wiki/Stack_resource_policy) for safe resource sharing between tasks and interrupts.
 
-## Core concepts
+## Core Concepts
 
-- **Tasks**: units of work that can be triggered by interrupts or by other tasks.
-- **Shared resources**: data protected by the SRP ceiling protocol.
-- **Priorities**: RTICX assigns ceilings based on task priorities so that higher-priority tasks can preempt safely.
-- **Init/PostInit**: the startup tasks that run once and return the initial shared resources together with the `TaskInits` struct holding every task.
-- **Idle**: the loop that runs when no task is active.
-- **Multicore**: RTICX supports single-binary multicore (e.g. dual-core RP2040). Tasks are assigned to cores via `core = N` and communicate through cross-core task spawning. See the [Multicore section](User-Guide-Syntax#multicore) in the Syntax Reference and the [Architecture](Distributor-Guide-Architecture) page for the underlying design.
+- **Tasks**: Units of work triggered either by hardware interrupts (Hardware Tasks) or spawned by other tasks (Software Tasks).
+- **Shared resources**: Data shared across multiple tasks, protected by the SRP priority-ceiling protocol without needing traditional OS mutexes.
+- **Priorities**: Each task has an explicit priority. At compile time, RTICX analyzes task priorities and shared resource access to compute priority ceilings, guaranteeing deadlock-free preemption and bounded priority inversion.
+- **Init**: A special task that runs once at application startup to initialize hardware, task states, and shared resources.
+- **Idle**: A special task that executes in an infinite loop whenever no other tasks are running.
 
-## Should you block in an interrupt?
+### Should you block in an interrupt?
 
-The classic embedded rule "never block in an interrupt" does not hold as an absolute in RTIC/X, because the framework's scheduling policy is built on interrupts: priorities, preemption and locking are all defined in terms of them. That does not mean the rule should be ignored entirely; the system still needs to be designed with care. What changes is that blocking becomes a per-task decision: whether a task can block safely is determined by the priorities of the tasks and resources around it.
+The classic embedded rule *"never block in an interrupt"* does not hold as an absolute in RTICX. The framework's entire scheduling policy is built on hardware interrupts: priorities, preemption, and locking are all defined in terms of them. 
 
-RTICX adds context and state to an interrupt handler. A hardware task keeps its own state across the whole application lifetime and gets safe, worry-free access to shared resources through a priority-backed locking discipline (the SRP ceiling model). This turns a bare interrupt line into a building block that can express quite powerful system designs.
+This does not mean the rule should be ignored entirely; systems still require careful design. What changes is that blocking becomes a per-task decision: whether a task can block safely is determined by the priorities of the surrounding tasks and resources.
 
-When talking about interrupts in RTICX, two kinds must be distinguished:
+RTICX adds **context and state to an interrupt handler**. A **hardware task** maintains its own state across the entire application lifecycle and gets safe access to shared resources through SRP priority ceilings. Furthermore, modern interrupt controllers like ARM's NVIC natively support priority-based preemption, allowing scheduling logic to be offloaded directly to hardware after initialization.
 
-- **Interrupts for real hardware events**: handled with hardware tasks. A real hardware event needs to be processed in a timely manner, with an urgency that is relative to the other events of the system. As with the general rule for interrupts, these tasks usually should not block. But if priorities are chosen correctly, some of them can block while others do not: a task that blocks only stalls work at or below its own priority (and the resource ceilings it holds).
-- **Unused interrupt lines (e.g. software-triggerable lines)**: these can be repurposed as dispatchers/executors for software and async tasks. This is what makes deferring work and running rich async/await code possible, all under the same scheduling and fearless-concurrency guarantees inherited from the SRP model as hardware tasks enjoy.
+When working with interrupts in RTICX, two kinds are distinguished:
 
-This combination is the power of RTICX: rich, real-time applications free of concurrency worries, and if priorities are chosen correctly, performance and overhead that will easily outperform any round-robin scheduler. All of it is written in a modern, memory-safe language (Rust), and the proc macro generates all of the interrupt logic and configuration needed, beating a handwritten bare-metal application on correctness and productivity alike. RTICX is therefore an all-purpose concurrency framework, suited to low-level bare-metal and hard real-time applications as well as higher-level application code.
+- **Interrupts for real hardware events**: Handled by **hardware tasks**. Hardware events must be processed in a timely manner. While these tasks should generally avoid blocking directly and instead offload heavy work to background tasks. A hardware task that blocks only stalls work at or below its own priority (and held resource ceilings).
+- **Unused interrupt lines (e.g., software-triggerable lines)**: Repurposed as dispatchers for multiplexing **software tasks**. Software tasks represent deferrable work with softer deadlines and support Rust's `async`/`await` syntax, all while retaining the same compile-time concurrency guarantees as hardware tasks. This is possible because the underlying dispatcher is itself an interrupt handler.
 
-## Next steps
+### The Big Picture
 
-- [Getting Started](User-Guide-Getting-Started): build your first RTICX application.
-- [Syntax Reference](User-Guide-Syntax): learn the RTICX attributes supported by the core and software-task passes.
-- [Migrating from RTIC v2](User-Guide-Syntax#migrating-from-rtic-v2): port existing RTIC v2 applications, with a step-by-step guide you can also hand to your LLM.
-- [Supported Distributions](User-Guide-Supported-Distributions): pick the right distribution for your target hardware.
-- [Debugging and Inspection](User-Guide-Debugging-and-Inspection): expand applications into plain Rust for GDB stepping and security vetting.
+Combining hardware and software tasks with hardware-driven interrupt scheduling reveals the true power of RTICX: rich, real-time applications free of race conditions and deadlocks, with high performance and minimal overhead that easily outperform traditional RTOS schedulers.
+
+Because RTICX is written in Rust, procedural macros generate the necessary interrupt boilerplate and configuration automatically, combining bare-metal efficiency with modern memory safety and developer ergonomics.
+
+### Is RTICX an RTOS?
+
+Whether RTICX is considered an RTOS depends on the distribution:
+
+- **`rticx-core`**: The hardware-agnostic kernel crate providing core syntax and SRP ceiling analysis.
+- **Distributions**: Provide hardware bindings (such as interrupt controller configurations) and select optional feature passes, such as software tasks (`rticx-sw-pass`) or async/await support (`rticx-async-pass`). A distribution can also bundle a Hardware Abstraction Layer (HAL) and board utilities, functioning much like a complete RTOS.
+
+## Next Steps
+
+- [Getting Started](User-Guide-Getting-Started): Build your first RTICX application.
+- [Syntax Reference](User-Guide-Syntax): Learn the RTICX attributes supported by the core framework.
+- [Migrating from RTIC v2](User-Guide-Syntax#migrating-from-rtic-v2): Port existing RTIC v2 applications with a step-by-step migration guide.
+- [Supported Distributions](User-Guide-Supported-Distributions): Pick the right distribution for your target hardware.
+- [Debugging and Inspection](User-Guide-Debugging-and-Inspection): Expand macros into plain Rust for GDB stepping and security auditing.
+
+## Notes
+[^1]: The RTICX core framework syntax currently supports single-binary (single firmware) multicore applications. Multi-binary multicore setups require a separate RTICX project per binary. Inter-core communication in such architectures is defined by the distribution and falls outside the core RTICX syntax reference.

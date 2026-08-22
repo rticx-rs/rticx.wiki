@@ -1,15 +1,11 @@
 # Getting Started
 
-This guide walks you through building your first RTICX application using an existing distribution. RTICX supports single-binary multicore (e.g. dual-core RP2040); see the [Multicore section](User-Guide-Syntax#multicore) in the Syntax Reference for multicore attributes.
+This guide walks you through building your first RTICX application using an existing distribution.
 
 ## Prerequisites
 
 - A working Rust toolchain (the latest stable release is recommended).
-- The target toolchain for your chosen distribution. For example, for the RP2040 examples you need:
-  ```bash
-  rustup target add thumbv6m-none-eabi
-  ```
-  For `rticx-cortex-m`, add the target matching your device:
+- The target toolchain for your chosen distribution. For `rticx-cortex-m`, add the target matching your device:
   ```bash
   # armv7-m and above (STM32F1, STM32F4, …)
   rustup target add thumbv7m-none-eabi
@@ -41,7 +37,7 @@ make qemu-armv7m   # BASEPRI locking only
 make qemu-armv6m   # interrupt source masking only
 ```
 
-The examples are located in `distributions/rticx-cortex-m/examples-apps`. You modify them, rebuild and run on qemu:
+The examples are located in `distributions/rticx-cortex-m/examples-apps`. You can modify them, rebuild and run on qemu:
 
 ```bash
 cd distributions/rticx-cortex-m/examples-apps && cargo run --target thumbv7m-none-eabi --example hello_rtic
