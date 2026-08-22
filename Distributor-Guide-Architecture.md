@@ -2,96 +2,40 @@
 
 This page describes the modular architecture of RTICX and how the core framework, compilation passes, and distributions interact in addition to how multicore is supported.
 
-## Three layers
-
-```
-┌─────────────────────────────────────────────┐
-│  User application                           │
-│  #[<distro>::app(...)]                      │
-└──────────────────┬──────────────────────────┘
-                   │
-┌──────────────────▼──────────────────────────┐
-│  Distribution                               │
-│  - RticMacroBuilder                         │
-│  - CorePassBackend impl                     │
-│  - Selected passes                          │
-└──────────────────┬──────────────────────────┘
-                   │
-┌──────────────────▼──────────────────────────┐
-│  Compilation passes                         │
-│  - RticPass implementations                 │
-│  - Pure syntax-to-syntax transformations    │
-└──────────────────┬──────────────────────────┘
-                   │
-┌──────────────────▼──────────────────────────┐
-│  rticx-core                                 │
-│  - Parse #[<distro>::app]                   │
-│  - Run SRP analysis                         │
-│  - Generate code via CorePassBackend        │
-└─────────────────────────────────────────────┘
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/modular_arch_dark.draw.io.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/modular_arch_light.draw.io.svg">
+  <img alt="Architecture Diagram" src="./assets/modular_arch_light.draw.io.svg">
+</picture>
 
 ## `rticx-core`
 
-`rticx-core` is the bottom layer. It is responsible for:
+`rticx-core` is the bottom layer. It:
 
-- Parsing the `#[<distro>::app]` attribute and the annotated module into an AST (`App`).
-- Running resource-ceiling analysis under the Stack Resource Policy (SRP).
-- Generating the final Rust code for tasks, resources, `init`, `idle`, and interrupt dispatchers.
+- Exposes the `RticMacroBuilder`, `RticAttr` and `InfoBus` APIs
+- Provides the Core compilation pass which  
+    - Parses the final `#[app]` attribute and the annotated module after all compilation passes finish their intermediate expansions
+    - Runs resource-ceiling analysis under the Stack Resource Policy (SRP).
+    - Generates the final Rust code for tasks, resources, `init`, `idle`, and interrupt handlers.
 
-To keep `rticx-core` target-agnostic, the actual hardware-specific code generation is delegated to a backend trait.
-
-## `CorePassBackend`
-
-`CorePassBackend` is the interface a distribution implements to provide hardware-specific details:
-
-| Method | Purpose |
-|--------|---------|
-| `post_init(...)` | Code inserted after init and task initialization. |
-| `generate_resource_proxy_lock_impl(...)` | Body of the `lock` function for shared resources. |
-| `generate_global_definitions(...)` | Extra constants, imports, or helpers at global scope. |
-| `wrap_task_execution(...)` | Wrap the task `exec` call inside an interrupt handler. |
-| `entry_name(core)` | Name of the entry function for each core. |
-| `populate_idle_loop()` | Custom body for the default idle loop. |
-| `generate_interrupt_free_fn(...)` | Implement the global critical-section function. |
-| `pre_codegen_validation(...)` | Target-specific validation before codegen. |
-| `entry_attrs()` | Attributes injected onto entry points. |
-| `task_attrs(...)` | Attributes injected onto task interrupt handlers. |
+To keep `rticx-core` target-agnostic, the actual hardware-specific code generation is delegated to a backend trait `CorePassBackend`. `CorePassBackend` is the interface a distribution implements to provide target-specific logic for the basic SRP locking and hardware initialization. See `rticx-core/src/backend.rs` for the full bindings documentation
 
 ## Compilation passes
 
-A compilation pass is a crate that implements `RticPass`:
+A compilation pass is a usually an independent rust crate that defines and exports a type that implements `RticPass`
+(defined in `rticx-core/src/lib.rs`):
 
-```rust
-pub trait RticPass {
-    fn subscribe(&mut self, info_bus: InfoBus);
-
-    fn run_pass(
-        &self,
-        args: TokenStream2,
-        app_mod: ItemMod,
-    ) -> syn::Result<(TokenStream2, ItemMod)>;
-
-    fn pass_name(&self) -> &str;
-
-    fn main_injection(&self, point: &MainInjectionPoint, core: u32) -> Option<TokenStream2> {
-        None
-    }
-}
-```
-
-Passes are pure syntax-to-syntax transformations. They receive the macro arguments and the annotated module, transform them, and return the updated pair. Passes are registered with `RticMacroBuilder`: they run before the core pass parses the module.
-
-### Pre-core passes
-
-Run before the module is parsed by `rticx-core`. They are used to transform high-level syntax into the core RTICX syntax that the core pass understands. For example, the software-tasks pass converts `#[sw_task]` and `spawn` calls into hardware tasks and dispatcher queues.
+- Passes are pure syntax-to-syntax transformations. They receive the macro arguments and the annotated module, transform them, and return the updated pair.
+- Passes are registered with `RticMacroBuilder`: they run before the core pass parses the module in the order of their insertion.
+- Passes transform high-level syntax into the RTICX syntax which the `core pass` or other intermediate passes understand. For example, the software-tasks pass converts `#[sw_task]` and `spawn` calls into hardware tasks and dispatcher queues.
+- Passes consume any new syntax features that are not part of the core pass before they re-emit the AST. For example, software pass consumes the `dispatchers = [..]` argument from the `#[app(..)]` attribute.
 
 ## `RticMacroBuilder` pipeline
 
 Every distribution builds its macro by constructing an `RticMacroBuilder`:
 
 ```rust
-let mut builder = RticMacroBuilder::new(my_backend);
+let mut builder = RticMacroBuilder::new(my_core_backend);
 builder.bind_pre_core_pass(SoftwarePass::new(my_sw_backend));
 builder.bind_pre_core_pass(AutoAssignPass);
 let tokens = builder.build_rtic_macro(args, input);
@@ -100,22 +44,18 @@ let tokens = builder.build_rtic_macro(args, input);
 The pipeline order inside `build_rtic_macro` is:
 
 1. Subscribe the core backend to the `InfoBus`.
-2. Subscribe and run each pre-core pass in insertion order. Each pass may strip the `#[app]` arguments it consumes from the `args` it returns (e.g. `dispatchers`), and may publish entries to the `InfoBus`.
-3. Parse the module with `App::parse(args, app_mod)`; leftover `#[app]` arguments produce warnings in the generated code.
-4. Publish `rticx_core::App` to the `InfoBus`.
-5. Run SRP analysis; publish `rticx_core::Analysis`.
-6. Call `CorePassBackend::pre_codegen_validation`.
-7. Collect `main_injection` tokens from every pass for each `MainInjectionPoint`, per core.
-8. Run code generation via `rticx_core::CodeGen`.
+1. Subscribe and run each pre-core pass in insertion order. Each pass may strip the `#[app]` arguments it consumes from the `args` it returns (e.g. `dispatchers`), and may publish entries to the `InfoBus`.
+1. Run the core pass to parse the expanded AST by the previous passes. At this point the syntax represented by the AST must be compatible with the one that the core pass expects.
+1. Call `CorePassBackend::pre_codegen_validation`.
+1. Collect `main_injection` tokens from every pass for each `MainInjectionPoint`, per core.
+1. Run the final code generation
 
-## Core compilation pass
-TBA
 
-## Software Tasks pass
-TBA
+## Information sharing throughout the pipeline using `InfoBus`
 
-## Async Tasks Pass
-TBA
+The `InfoBus` is the shared, typed information bus that lets passes and backends exchange data during the macro expansion pipeline. An `InfoBus` is created by `RticMacroBuilder` and clones are handed out to the core backend and each compilation pass via their `subscribe` methods before any `run_pass` is invoked.
+
+More details about usage and conventions are covered in the [Compilation Passes Guide](Distributor-Guide-Writing-Compilation-Passes#Using-the-InfoBus)
 
 ## Multicore model
 
@@ -131,7 +71,7 @@ RTICX supports multicore targets while preserving SRP guarantees through the fol
 
 - In some distributions, asynchronous channels (`async` feature) can also be used as another means of cross-core communication if the distribution implements additional bindings (described at a later stage).
 
-- RTICX is a single-binary multicore framework: all cores share the same address space and execute from a single firmware image. Multi-binary scenarios (separate firmware per core) fall outside RTICX's syntax scope. For those use cases, users create independent single-core or single-binary multicore RTICX projects (one per core or per set of homogenous cores), and the distribution can optionally provide IPC primitives or syntax extensions to bridge them. RTICX's modular design makes this possible without changes to the core framework.
+- At the time of writing, RTICX core syntax is only for single-binary multicore targets: all cores share the same address space and execute from a single firmware image. Multi-binary multicore setups require a separate RTICX project per binary. Inter-core communication and SRP preservation guarantees in such architectures is defined by the distribution and falls outside the core RTICX syntax reference.
 
 The core compilation pass generates per-core entry points, interrupt handlers, and shared resource proxies. The backend decides:
 
@@ -145,3 +85,4 @@ More details are discussed in **[Multicore Architecture and Design Decisions](Mu
 
 - [Writing Compilation Passes](Distributor-Guide-Writing-Compilation-Passes)
 - [Writing Distributions](Distributor-Guide-Writing-Distributions)
+- [Debugging and Inspection](User-Guide-Debugging-and-Inspection)

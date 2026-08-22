@@ -261,3 +261,4 @@ Study the existing reference distributions for concrete examples:
 ## Next steps
 
 - [Writing Compilation Passes](Distributor-Guide-Writing-Compilation-Passes): if you need a new pass for your distribution.
+- [Debugging and Inspection](User-Guide-Debugging-and-Inspection)

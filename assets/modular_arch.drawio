@@ -1,0 +1,271 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36">
+  <diagram name="Page-1" id="YThAL3wuDi8t5uSE7ULP">
+    <mxGraphModel dx="1410" dy="764" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-25" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;rounded=0;fontSize=10;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="Binding of a compilation&amp;nbsp;&lt;span style=&quot;background-color: initial;&quot;&gt;pass&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;background-color: initial;&quot;&gt;to RTICX proc-macro pipeline&amp;nbsp;&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="200" x="1300.01" y="454" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-34" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;rounded=0;fontSize=10;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="Binding of target-specific&amp;nbsp;&lt;div&gt;logic&amp;nbsp;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;to&lt;/span&gt;&lt;span style=&quot;background-color: initial; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&amp;nbsp;HW agnotstic pass&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="190" x="1300.01" y="406.5" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-35" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#9AC4FC;strokeColor=#6C8EBF;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" value="" vertex="1">
+          <mxGeometry height="20" width="30.5" x="1255" y="108.25" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-36" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;rounded=0;fontSize=10;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="Compilation passes &lt;br&gt;each on a separate crate" vertex="1">
+          <mxGeometry height="40" width="170" x="1295" y="100.5" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-40" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C9C9C9;strokeColor=#666666;fontColor=#333333;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" value="" vertex="1">
+          <mxGeometry height="20" width="32" x="1257.51" y="368.5" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-41" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="Target-specific bindings" vertex="1">
+          <mxGeometry height="30" width="170" x="1300.01" y="363.5" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-43" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;dashed=1;strokeWidth=2;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" value="" vertex="1">
+          <mxGeometry height="20" width="30.5" x="1255" y="148.25" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-44" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;rounded=0;fontSize=10;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="Utiliy to bind passes for&lt;span style=&quot;background-color: initial;&quot;&gt;&amp;nbsp;&lt;br&gt;Composing a custom &lt;br&gt;RTICX distribution&lt;/span&gt;" vertex="1">
+          <mxGeometry height="50" width="180" x="1295" y="138.5" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-61" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontStyle=1;fontSize=10;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="&lt;span&gt;Provided by RTICX or Third party:&lt;/span&gt;" vertex="1">
+          <mxGeometry height="30" width="220" x="1250" y="70.5" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-62" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontStyle=1;fontSize=10;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="&lt;span&gt;Provided by Distributor:&lt;/span&gt;" vertex="1">
+          <mxGeometry height="30" width="170" x="1255.01" y="328.5" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-49" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=11;fillColor=#9AC4FC;strokeColor=#6c8ebf;fontStyle=2;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="&lt;b&gt;pass 4: &lt;/b&gt;some pass added in future" vertex="1">
+          <mxGeometry height="27" width="270" x="655.6" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-50" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=11;fillColor=#9AC4FC;strokeColor=#6C8EBF;fontStyle=2;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="&lt;b&gt;pass N: &lt;/b&gt;other pass" vertex="1">
+          <mxGeometry height="27" width="270" x="655.6" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-51" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=10;fillColor=#9AC4FC;strokeColor=#6c8ebf;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="&lt;b&gt;...&lt;/b&gt;" vertex="1">
+          <mxGeometry height="27" width="270" x="655.6" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=11;fillColor=#9AC4FC;strokeColor=#6c8ebf;fontStyle=2;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="&lt;b&gt;rticx-core:&lt;/b&gt;&amp;nbsp;standard pass &lt;br&gt;(tasks and resources)" vertex="1">
+          <mxGeometry height="84" width="270" x="655.6" y="457" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=11;fillColor=#9AC4FC;strokeColor=#6c8ebf;fontStyle=2;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="&lt;b&gt;rticx-sw-pass:&lt;/b&gt;&amp;nbsp;software pass&lt;br&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="270" x="655.6" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=11;fillColor=#9AC4FC;strokeColor=#6c8ebf;fontStyle=2;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="&lt;b&gt;rticx-async-pass: &lt;/b&gt;&lt;span&gt;async/await&lt;/span&gt;&lt;div&gt;&lt;span&gt;&lt;br&gt;&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="77" width="270" x="655.6" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;rotation=-90;fontSize=13;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;dashed=1;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="RticMacroBuilder" vertex="1">
+          <mxGeometry height="66.84" width="342.11" x="411.37" y="339.02" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-26" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C9C9C9;strokeColor=#666666;fontSize=11;fontColor=#333333;fontStyle=1;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="SwPassBackend" vertex="1">
+          <mxGeometry height="30" width="144.4" x="975.6" y="399" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-31" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C9C9C9;strokeColor=#666666;fontSize=11;fontColor=#333333;fontStyle=1;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="CorePassBackend" vertex="1">
+          <mxGeometry height="30" width="144.4" x="975.6" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-73" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=1 1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=2;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=12;" value="&lt;span style=&quot;color: rgb(0, 0, 0); text-wrap: nowrap;&quot;&gt;&lt;b&gt;RTICX distribution&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="50" width="602.5" x="546" y="577" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-78" parent="1" style="sketch=0;html=1;aspect=fixed;strokeColor=#6c8ebf;shadow=0;fillColor=#6C8EBF;verticalAlign=top;labelPosition=center;verticalLabelPosition=bottom;shape=mxgraph.gcp2.gear;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" value="" vertex="1">
+          <mxGeometry height="40.63" width="40.63" x="558" y="497.37" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-79" edge="1" parent="1" source="IkkFgdYV5m_vwMMuBGb_-78" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.098;entryY=0.023;entryDx=0;entryDy=0;entryPerimeter=0;strokeColor=#6C8EBF;endArrow=block;endFill=0;strokeWidth=2;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;exitX=0.475;exitY=1.002;exitDx=0;exitDy=0;exitPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="577.3199999999999" y="553" as="sourcePoint" />
+            <mxPoint x="577.712" y="578.15" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-86" edge="1" parent="1" source="IkkFgdYV5m_vwMMuBGb_-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;endArrow=diamond;endFill=0;fillColor=#647687;strokeColor=#314354;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="610" y="412" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-87" edge="1" parent="1" source="IkkFgdYV5m_vwMMuBGb_-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.628;entryY=0.748;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;strokeWidth=3;endArrow=diamond;endFill=0;fillColor=#647687;strokeColor=#314354;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="665.6" y="328.5" as="sourcePoint" />
+            <mxPoint x="609.00132" y="328.64992" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-88" edge="1" parent="1" source="IkkFgdYV5m_vwMMuBGb_-49" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.789;entryY=0.748;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;strokeWidth=3;endArrow=diamond;endFill=0;fillColor=#647687;strokeColor=#314354;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="665.6" y="273.5" as="sourcePoint" />
+            <mxPoint x="609.00132" y="273.57021" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-89" edge="1" parent="1" source="IkkFgdYV5m_vwMMuBGb_-51" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.877;entryY=0.748;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;strokeWidth=3;endArrow=diamond;endFill=0;fillColor=#647687;strokeColor=#314354;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="665.6" y="243.49999999999997" as="sourcePoint" />
+            <mxPoint x="609.00132" y="243.46452999999997" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-92" edge="1" parent="1" source="IkkFgdYV5m_vwMMuBGb_-50" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.965;entryY=0.748;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;strokeWidth=3;endArrow=diamond;endFill=0;fillColor=#647687;strokeColor=#314354;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="665.6" y="213.5" as="sourcePoint" />
+            <mxPoint x="609.00132" y="213.35885" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-94" edge="1" parent="1" source="IkkFgdYV5m_vwMMuBGb_-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;endArrow=diamond;endFill=0;fillColor=#647687;strokeColor=#314354;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="610" y="499" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-95" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="BIND" vertex="1">
+          <mxGeometry height="30" width="50" x="608.63" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-96" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="BIND" vertex="1">
+          <mxGeometry height="30" width="50" x="608.63" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-97" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="BIND" vertex="1">
+          <mxGeometry height="30" width="50" x="608.63" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-98" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="BIND" vertex="1">
+          <mxGeometry height="30" width="50" x="608.63" y="305" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-99" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="BIND" vertex="1">
+          <mxGeometry height="30" width="50" x="609.63" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-100" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="BIND" vertex="1">
+          <mxGeometry height="30" width="50" x="609.63" y="476" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-102" edge="1" parent="1" source="IkkFgdYV5m_vwMMuBGb_-26" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.979;entryY=0.524;entryDx=0;entryDy=0;entryPerimeter=0;endArrow=box;endFill=0;strokeWidth=3;strokeColor=#314354;fillColor=#647687;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" target="IkkFgdYV5m_vwMMuBGb_-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-104" edge="1" parent="1" source="IkkFgdYV5m_vwMMuBGb_-31" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.979;entryY=0.569;entryDx=0;entryDy=0;entryPerimeter=0;endArrow=box;endFill=0;strokeWidth=3;strokeColor=#314354;fillColor=#647687;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" target="IkkFgdYV5m_vwMMuBGb_-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-105" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="BIND" vertex="1">
+          <mxGeometry height="30" width="50" x="925.6" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-106" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="BIND" vertex="1">
+          <mxGeometry height="30" width="50" x="925.6" y="482.13" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-107" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=1 3;strokeWidth=2;rounded=0;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="987" y="550" as="sourcePoint" />
+            <mxPoint x="987" y="130" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-108" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=1 3;strokeWidth=2;rounded=0;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="907" y="550" as="sourcePoint" />
+            <mxPoint x="907" y="130" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-109" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=1 3;strokeWidth=2;rounded=0;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="670" y="550" as="sourcePoint" />
+            <mxPoint x="670" y="130" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-110" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=1 3;strokeWidth=2;rounded=0;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="600" y="550" as="sourcePoint" />
+            <mxPoint x="600" y="130" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-111" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;rotation=0;fontStyle=1;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" value="STAGE 1" vertex="1">
+          <mxGeometry height="30" width="70" x="912.6" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-112" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;rotation=0;fontStyle=1;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" value="STAGE 2" vertex="1">
+          <mxGeometry height="30" width="70" x="598.63" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-113" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.979;entryY=0.524;entryDx=0;entryDy=0;entryPerimeter=0;endArrow=box;endFill=0;strokeWidth=3;strokeColor=#314354;fillColor=#647687;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1288.51" y="428.5" as="sourcePoint" />
+            <mxPoint x="1258.51" y="428.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-114" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;endArrow=diamond;endFill=0;fillColor=#647687;strokeColor=#314354;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1286.91" y="470.75" as="sourcePoint" />
+            <mxPoint x="1256.91" y="470.75" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-119" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#0050ef;fontColor=#ffffff;strokeColor=#001DBC;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" value="&lt;b&gt;1&lt;/b&gt;" vertex="1">
+          <mxGeometry height="20" width="20" x="895.6" y="460.75" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-120" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#0050ef;fontColor=#ffffff;strokeColor=#001DBC;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" value="&lt;b&gt;2&lt;/b&gt;" vertex="1">
+          <mxGeometry height="20" width="20" x="895.6" y="380.75" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-121" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#0050ef;fontColor=#ffffff;strokeColor=#001DBC;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" value="&lt;b&gt;3&lt;/b&gt;" vertex="1">
+          <mxGeometry height="20" width="20" x="895.6" y="300.75" as="geometry" />
+        </mxCell>
+        <mxCell id="IkkFgdYV5m_vwMMuBGb_-123" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#0050ef;fontColor=#ffffff;strokeColor=#001DBC;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" value="&lt;b&gt;N&lt;/b&gt;" vertex="1">
+          <mxGeometry height="20" width="20" x="896.6" y="203.75" as="geometry" />
+        </mxCell>
+        <mxCell id="8iBkMi5t-8GXrTzhqHEH-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#96C6FF;dashed=1;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" value="feature = &quot;async&quot;" vertex="1">
+          <mxGeometry height="20" width="110" x="733.1" y="335" as="geometry" />
+        </mxCell>
+        <mxCell id="8iBkMi5t-8GXrTzhqHEH-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#96C6FF;dashed=1;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" value="feature = &quot;swtasks&quot;" vertex="1">
+          <mxGeometry height="20" width="116.9" x="733.1" y="415" as="geometry" />
+        </mxCell>
+        <mxCell id="8iBkMi5t-8GXrTzhqHEH-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C9C9C9;strokeColor=#666666;fontSize=11;fontColor=#333333;fontStyle=1;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="AsyncPassBackend" vertex="1">
+          <mxGeometry height="30" width="144.4" x="975.6" y="309" as="geometry" />
+        </mxCell>
+        <mxCell id="8iBkMi5t-8GXrTzhqHEH-5" edge="1" parent="1" source="8iBkMi5t-8GXrTzhqHEH-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.979;entryY=0.524;entryDx=0;entryDy=0;entryPerimeter=0;endArrow=box;endFill=0;strokeWidth=3;strokeColor=#314354;fillColor=#647687;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="920" y="324" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8iBkMi5t-8GXrTzhqHEH-6" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;" value="BIND" vertex="1">
+          <mxGeometry height="30" width="50" x="925.6" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="8iBkMi5t-8GXrTzhqHEH-7" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=6.260775862068613;rotation=90;fillColor=#b1ddf0;strokeColor=#10739e;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=13;" value="" vertex="1">
+          <mxGeometry height="580" width="30.5" x="824.75" y="-204.75" as="geometry" />
+        </mxCell>
+        <mxCell id="8iBkMi5t-8GXrTzhqHEH-8" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=12;" value="&lt;b&gt;InfoBus&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="60" x="790" y="70.5" as="geometry" />
+        </mxCell>
+        <mxCell id="8iBkMi5t-8GXrTzhqHEH-10" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;rotation=0;fontStyle=0;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" value="Publish&lt;div&gt;Subscribe&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="80" x="705.6" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="8iBkMi5t-8GXrTzhqHEH-17" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;rotation=0;fontStyle=0;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" value="Create" vertex="1">
+          <mxGeometry height="30" width="60" x="540" y="169.75" as="geometry" />
+        </mxCell>
+        <mxCell id="8iBkMi5t-8GXrTzhqHEH-18" edge="1" parent="1" style="shape=flexArrow;endArrow=classic;html=1;rounded=0;endWidth=13;endSize=5;fillColor=#b1ddf0;strokeColor=#10739e;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="567.16" y="170" as="sourcePoint" />
+            <mxPoint x="567.16" y="110" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8iBkMi5t-8GXrTzhqHEH-19" edge="1" parent="1" style="shape=flexArrow;endArrow=classic;startArrow=classic;html=1;rounded=0;startWidth=14;startSize=5;endWidth=14;endSize=5;fillColor=#b1ddf0;strokeColor=#10739e;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" value="">
+          <mxGeometry height="100" relative="1" width="100" as="geometry">
+            <mxPoint x="790" y="190" as="sourcePoint" />
+            <mxPoint x="790" y="110" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8iBkMi5t-8GXrTzhqHEH-25" edge="1" parent="1" source="8iBkMi5t-8GXrTzhqHEH-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;fillColor=#b0e3e6;strokeColor=#0e8088;strokeWidth=3;" target="8iBkMi5t-8GXrTzhqHEH-7">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1150" y="324" />
+              <mxPoint x="1150.07" y="85.31" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8iBkMi5t-8GXrTzhqHEH-27" edge="1" parent="1" source="IkkFgdYV5m_vwMMuBGb_-26" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;fillColor=#b0e3e6;strokeColor=#0e8088;strokeWidth=3;" target="8iBkMi5t-8GXrTzhqHEH-7">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1150.07" y="414" />
+              <mxPoint x="1150.07" y="85.31" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8iBkMi5t-8GXrTzhqHEH-28" edge="1" parent="1" source="IkkFgdYV5m_vwMMuBGb_-31" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;fillColor=#b0e3e6;strokeColor=#0e8088;strokeWidth=3;" target="8iBkMi5t-8GXrTzhqHEH-7">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1150" y="505.03" />
+              <mxPoint x="1150.07" y="85.31" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8iBkMi5t-8GXrTzhqHEH-29" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;rotation=90;fontStyle=1" value="Subscribe" vertex="1">
+          <mxGeometry height="25" width="60" x="1131" y="267.5" as="geometry" />
+        </mxCell>
+        <mxCell id="8iBkMi5t-8GXrTzhqHEH-32" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=6.260775862068613;rotation=90;fillColor=#b1ddf0;strokeColor=#10739e;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" value="" vertex="1">
+          <mxGeometry height="30.5" width="20" x="1260.26" y="198.25" as="geometry" />
+        </mxCell>
+        <mxCell id="8iBkMi5t-8GXrTzhqHEH-33" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;fontFamily=Roboto Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRoboto%2BMono;fontSize=10;" value="Information Bus for passes and bindings to exchange infomration across the pipeline" vertex="1">
+          <mxGeometry height="60" width="170" x="1295" y="195.5" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -188,7 +188,7 @@ impl RticPass for MyPass {
 
 ## Using the InfoBus
 
-The `InfoBus` is the shared, typed information bus that lets passes and backends exchange data during a single macro expansion. An `InfoBus` is created by `RticMacroBuilder` and clones are handed out to the core backend and each compilation pass via their `subscribe` methods before any `run_pass` is invoked.
+The `InfoBus` is the shared, typed information bus that lets passes and backends exchange data during the macro expansion pipeline. An `InfoBus` is created by `RticMacroBuilder` and clones are handed out to the core backend and each compilation pass via their `subscribe` methods before any `run_pass` is invoked.
 
 
 Conventions:
@@ -238,3 +238,4 @@ every pipeline stage. See [Debugging and Inspection](User-Guide-Debugging-and-In
 
 - [Writing Distributions](Distributor-Guide-Writing-Distributions): plug your pass into a distribution.
 - [Distributor Guide Architecture](Distributor-Guide-Architecture): understand the full pipeline.
+- [Debugging and Inspection](User-Guide-Debugging-and-Inspection)
