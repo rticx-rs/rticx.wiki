@@ -16,7 +16,7 @@ If you prefer learning by example, check out these repositories to see RTICX in 
 Porting an existing RTIC v2 (`rtic` 2.x) application to RTICX? There is a
 comprehensive, step-by-step migration guide in the repository:
 
-[RTICv2 to RTICX Migration Guide](https://github.com/rticx-rs/rticx/blob/main/.opencode/skills/rticv2-to-rticx-migration.md)
+[RTICv2 to RTICX Migration Guide](https://github.com/rticx-rs/rticx/blob/main/.opencode/skills/rticv2-to-rticx-migration/SKILL.md)
 
 The guide doubles as an AI-assistant reference: point your LLM at it (or load it
 as the `rticv2-to-rticx-migration` skill) to have the bulk of the port done for
