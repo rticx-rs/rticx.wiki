@@ -22,6 +22,7 @@ If you want to port RTICX to new hardware or write a new compilation pass, start
 - [Multicore Architecture & Design Decisions](Multicore-Architecture-and-Design-Decisions)
 - [Writing Compilation Passes](Distributor-Guide-Writing-Compilation-Passes)
 - [Writing Distributions](Distributor-Guide-Writing-Distributions)
+- [Community Distributions and Compilation Passes](Community-Distributions-And-Compilation-Passes)
 
 
 ## Publications
